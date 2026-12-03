@@ -35,8 +35,6 @@ h1{font-size:clamp(32px,5vw,44px);line-height:1.05;margin:0 0 6px;font-weight:70
 .rows li{display:grid;grid-template-columns:8.5em minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 14px 11px 16px;position:relative}
 .rows li+li::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--line)}
 .k{color:var(--mute);font-size:15px}
-.rows li.grp{display:block;background:var(--bg);color:var(--mute);font-size:13px;font-weight:600;padding:18px 16px 6px}
-.rows li.grp::before,.rows li.grp+li::before{display:none}
 .v{overflow-wrap:anywhere}
 .v.m{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:15px}
 @media(max-width:520px){.rows li{grid-template-columns:minmax(0,1fr) auto}.k{grid-column:1/-1;margin-bottom:-10px;font-size:13px}}
@@ -69,7 +67,7 @@ textarea{width:100%;min-height:150px;margin-top:10px;font:13px/1.5 ui-monospace,
 <body>
 <main class="band">
   <h1>Générateur d'identités fictives</h1>
-  <p class="lead">Une personne inventée en un clic : nom, date de naissance, adresse, téléphone, e-mail, identifiant, mot de passe et identité réseau. Pratique pour remplir des formulaires de test ou des maquettes.</p>
+  <p class="lead">Une personne inventée en un clic : nom, date de naissance, adresse, téléphone, e-mail, identifiant et mot de passe. Pratique pour remplir des formulaires de test ou des maquettes.</p>
 
   <div class="grid">
     <div>
@@ -103,7 +101,7 @@ textarea{width:100%;min-height:150px;margin-top:10px;font:13px/1.5 ui-monospace,
       <div class="two"><input id="n" type="number" min="1" max="500" value="10"><button class="cp" id="batch">Créer le CSV</button></div>
       <textarea id="csv" readonly placeholder="Le CSV apparaîtra ici" hidden></textarea>
       <button class="cp" id="cpCsv" hidden style="margin-top:8px;width:100%">Copier le CSV</button>
-      <p class="note">Toutes les données sont inventées. Les e-mails utilisent des domaines réservés aux exemples (ils ne reçoivent aucun message) et les numéros de téléphone font partie des plages que l'ARCEP réserve à la fiction. Les adresses IP sont prises dans les plages réservées à la documentation et les adresses MAC sont marquées « locales ».</p>
+      <p class="note">Toutes les données sont inventées. Les e-mails utilisent des domaines réservés aux exemples (ils ne reçoivent aucun message) et les numéros de téléphone font partie des plages que l'ARCEP réserve à la fiction.</p>
     </aside>
   </div>
 </main>
@@ -122,21 +120,6 @@ const pick=a=>a[rnd(a.length)];
 const pad=(n,l=2)=>String(n).padStart(l,"0");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const plain=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z]/g,"");
-const UA=[["Safari","iPhone","Mozilla/5.0 (iPhone; CPU iPhone OS 27_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.1 Mobile/15E148 Safari/604.1"],
-["Chrome","Windows","Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"],
-["Firefox","Linux","Mozilla/5.0 (X11; Linux x86_64; rv:146.0) Gecko/20100101 Firefox/146.0"],
-["Safari","Mac","Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.1 Safari/605.1.15"],
-["Chrome","Android","Mozilla/5.0 (Linux; Android 16; Pixel 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36"]];
-const DEV={iPhone:"iPhone",Windows:"PC",Linux:"Laptop",Mac:"MacBook",Android:"Pixel"};
-const hex=(n)=>{let s="";for(let i=0;i<n;i++)s+="0123456789abcdef"[rnd(16)];return s};
-function net(first){
-  const ip=pick(["192.0.2","198.51.100","203.0.113"])+"."+(1+rnd(254));
-  const ip6=`2001:db8:${hex(4)}:${hex(4)}::${hex(4)}`;
-  const b0=((rnd(64)<<2)|2).toString(16).padStart(2,"0");
-  const mac=[b0,hex(2),hex(2),hex(2),hex(2),hex(2)].join(":").toUpperCase();
-  const [br,os,ua]=pick(UA);
-  return{ipv4:ip,ipv6:ip6,mac,appareil:`${DEV[os]}-de-${plain(first)}`,navigateur:`${br} sur ${os}`,useragent:ua}
-}
 function password(){const cs="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!?#%&*+-";let p="";for(let i=0;i<14;i++)p+=cs[rnd(cs.length)];return p}
 function make(){
   let g=gsel;if(g==="any")g=rnd(2)?"f":"m";
@@ -150,20 +133,20 @@ function make(){
   return{genre:g==="f"?"Femme":"Homme",prenom:first,nom:last.toUpperCase(),
     naissance:`${pad(bd.getDate())}/${pad(bd.getMonth()+1)}/${bd.getFullYear()}`,age,
     adresse:`${1+rnd(120)} ${pick(ST)}, ${zip} ${city}`,telephone:phone,
-    email:`${user}@${$("dom").value}`,identifiant:user,motdepasse:password(),metier:pick(J)[g==="f"?0:1],pseudo:"@"+plain(first).slice(0,5)+pick(["_","",".","x"])+plain(last).slice(0,4)+rnd(1000),...net(first)}
+    email:`${user}@${$("dom").value}`,identifiant:user,motdepasse:password(),metier:pick(J)[g==="f"?0:1]}
 }
-const FIELDS=[["prenom","Prénom"],["nom","Nom"],["genre","Genre"],["naissance","Né·e le"],["adresse","Adresse"],["telephone","Téléphone",1],["email","E-mail",1],["identifiant","Identifiant",1],["motdepasse","Mot de passe",1],["metier","Métier"],["-","Identité réseau"],["pseudo","Pseudo",1],["ipv4","Adresse IPv4",1],["ipv6","Adresse IPv6",1],["mac","Adresse MAC",1],["appareil","Nom d'appareil",1],["navigateur","Navigateur"],["useragent","User-agent",1]];
+const FIELDS=[["prenom","Prénom"],["nom","Nom"],["genre","Genre"],["naissance","Né·e le"],["adresse","Adresse"],["telephone","Téléphone",1],["email","E-mail",1],["identifiant","Identifiant",1],["motdepasse","Mot de passe",1],["metier","Métier"]];
 let cur=null,hist=[],gsel="any";
 async function copy(text,btn){try{await navigator.clipboard.writeText(text);const t=btn.textContent;btn.textContent="Copié";btn.classList.add("ok");setTimeout(()=>{btn.textContent=t;btn.classList.remove("ok")},1200)}catch(e){btn.textContent="Copie refusée"}}
 function render(p,anim){
   cur=p;$("av").textContent=p.prenom[0]+p.nom[0];const G=[["#64d2ff","#0a84ff"],["#ff9fce","#ff375f"],["#ffd36e","#ff9f0a"],["#7ee0a1","#30b158"],["#c6a6ff","#8e5cf7"],["#9fb4ff","#5e5ce6"]];const h=[...p.prenom+p.nom].reduce((a,c)=>a+c.charCodeAt(0),0)%G.length;$("av").style.background=`linear-gradient(160deg,${G[h][0]},${G[h][1]})`;
   $("who").textContent=`${p.prenom} ${p.nom}`;$("sub").textContent=`${p.age} ans · ${p.metier}`;
-  $("rows").innerHTML=FIELDS.map(([k,l,m])=>k==="-"?`<li class="grp">${l}</li>`:`<li><span class="k">${l}</span><span class="v${m?" m":""}">${esc(p[k])}</span><button class="cp" data-k="${k}" aria-label="Copier ${l}">Copier</button></li>`).join("");
+  $("rows").innerHTML=FIELDS.map(([k,l,m])=>`<li><span class="k">${l}</span><span class="v${m?" m":""}">${esc(p[k])}</span><button class="cp" data-k="${k}" aria-label="Copier ${l}">Copier</button></li>`).join("");
   const c=$("card");if(anim){c.classList.remove("new");void c.offsetWidth;c.classList.add("new")}
 }
 function drawHist(){$("hist").innerHTML=hist.length?hist.map((p,i)=>`<li><button data-i="${i}">${esc(p.prenom)} ${esc(p.nom)}</button></li>`).join(""):`<li class="empty">Les identités générées apparaîtront ici.</li>`}
 function gen(){const p=make();hist.unshift(p);hist=hist.slice(0,12);render(p,true);drawHist()}
-const asText=p=>FIELDS.filter(f=>f[0]!=="-").map(([k,l])=>`${l} : ${p[k]}`).join("\n");
+const asText=p=>FIELDS.map(([k,l])=>`${l} : ${p[k]}`).join("\n");
 $("go").addEventListener("click",gen);
 $("gender").addEventListener("click",e=>{const b=e.target.closest("button[data-g]");if(!b)return;gsel=b.dataset.g;for(const x of $("gender").children)x.setAttribute("aria-pressed",x===b)});
 $("rows").addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(b)copy(cur[b.dataset.k],b)});
@@ -171,7 +154,7 @@ $("hist").addEventListener("click",e=>{const b=e.target.closest("button[data-i]"
 $("cpAll").addEventListener("click",e=>copy(asText(cur),e.currentTarget));
 $("cpJson").addEventListener("click",e=>copy(JSON.stringify(cur,null,2),e.currentTarget));
 $("batch").addEventListener("click",()=>{
-  const n=Math.max(1,Math.min(500,+$("n").value||10));const keys=["prenom","nom","genre","naissance","age","adresse","telephone","email","identifiant","motdepasse","metier","pseudo","ipv4","ipv6","mac","appareil","navigateur","useragent"];
+  const n=Math.max(1,Math.min(500,+$("n").value||10));const keys=["prenom","nom","genre","naissance","age","adresse","telephone","email","identifiant","motdepasse","metier"];
   const q=v=>`"${String(v).replace(/"/g,'""')}"`;
   const lines=[keys.join(",")];for(let i=0;i<n;i++){const p=make();lines.push(keys.map(k=>q(p[k])).join(","))}
   $("csv").hidden=false;$("cpCsv").hidden=false;$("csv").value=lines.join("\n")});
