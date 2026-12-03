@@ -35,6 +35,14 @@ Chaque monde a six régions, ses factions, ses vocations et ses propres habitant
 
 Ce sont des noms inventés. Une recherche web n'a trouvé aucun d'eux à l'identique, mais personne ne peut garantir qu'un nom n'existe nulle part.
 
+## La carte
+
+Chaque monde a sa propre carte, toujours la même, mais entièrement imaginaire : un continent aux côtes irrégulières, un océan, du relief éclairé, des rivières, une rose des vents et une échelle. Chaque région a son terrain : montagnes, volcans, forêts, marais, dunes, plaines de sel, canyons, lacs, coraux, gouffres ou villes.
+
+## Journal de bord
+
+Un journal secret pour noter tout ce que tu veux. Chaque note est datée, porte le nom du monde où tu étais, et se retrouve avec la recherche. Les notes sont chiffrées avec ton compte : personne d'autre ne peut les lire.
+
 ## Missions et liens
 
 - **Missions** : faciles, moyennes ou périlleuses. Une réussite fait gagner des PV, un échec en fait perdre. À 0 PV, ton habitant est épuisé.
