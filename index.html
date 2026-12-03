@@ -156,15 +156,16 @@ textarea{width:100%;min-height:130px;margin-top:10px;font:13px/1.5 ui-monospace,
 <div class="vault" id="vault" role="dialog" aria-modal="true" aria-labelledby="vt">
   <form class="vbox glass" id="vform" autocomplete="off">
     <p class="home-logo" id="vt">NYQEL</p>
-    <p id="vmsg">Aucun monde n'est encore ouvert. Crée ton compte pour faire naître ton habitant : ta seconde vie numérique.</p>
+    <p id="vmsg">Aucun monde n'est encore ouvert. Crée ton compte pour faire naître ton habitant : ta seconde vie numérique. Ni e-mail ni pseudo : juste trois secrets.</p>
     <div class="locked-worlds" aria-hidden="true"><span>🔒</span><span>🔒</span><span>🔒</span><span>🔒</span></div>
     <div class="tabs" role="group" aria-label="Mode"><button type="button" data-m="new" aria-pressed="true">Créer un compte</button><button type="button" data-m="log" aria-pressed="false">Se connecter</button></div>
     <input id="vpw" type="password" placeholder="Mot de passe" aria-label="Mot de passe">
     <input id="vpw2" type="password" placeholder="Confirmer le mot de passe" aria-label="Confirmer le mot de passe">
     <input id="vph" type="password" placeholder="Phrase secrète" aria-label="Phrase secrète">
+    <input id="vrep" type="password" placeholder="Réponse secrète" aria-label="Réponse secrète">
     <button class="go" id="vgo" type="submit">Créer mon compte</button>
     <div class="verr" id="verr" role="alert"></div>
-    <p class="note" style="margin:6px 0 0">Ton compte est lié à ton mot de passe et à ta phrase secrète. Ils chiffrent tout et ne sont jamais enregistrés : si tu les perds, ton habitant est perdu.</p>
+    <p class="note" style="margin:6px 0 0">Ton compte est lié à ton mot de passe, ta phrase secrète et ta réponse secrète. Les trois chiffrent tout et ne sont jamais enregistrés : si tu les perds, ton habitant est perdu.</p>
   </form>
 </div>
 <div class="toast glass" id="toast" role="status" aria-live="polite"></div>
@@ -216,7 +217,7 @@ textarea{width:100%;min-height:130px;margin-top:10px;font:13px/1.5 ui-monospace,
       </div>
       <label>Compte chiffré</label>
       <div class="acts" style="margin-top:0"><button class="cp" id="cpVault">Copier la sauvegarde chiffrée</button><button class="cp danger" id="wipe">Supprimer mon compte</button></div>
-      <p class="note">Ton compte est chiffré dans ce navigateur (AES-GCM 256 bits, clé tirée de ton mot de passe et de ta phrase secrète par PBKDF2, 310 000 tours). Rien n'est envoyé sur internet. Les adresses d'écho utilisent le domaine réservé <b>.example</b> et ne reçoivent aucun message. Points de vie : 18 ans = 100 PV, puis proportionnel.</p>
+      <p class="note">Ton compte est chiffré dans ce navigateur (AES-GCM 256 bits, clé tirée de ton mot de passe, ta phrase secrète et ta réponse secrète par PBKDF2, 310 000 tours). Rien n'est envoyé sur internet. Les adresses d'écho utilisent le domaine réservé <b>.example</b> et ne reçoivent aucun message. Points de vie : 18 ans = 100 PV, puis proportionnel.</p>
     </aside>
   </div>
   </div>
@@ -288,8 +289,8 @@ const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const hex=u=>[...new Uint8Array(u)].map(b=>b.toString(16).padStart(2,"0")).join("");
 const all=()=>{try{const o=JSON.parse(localStorage.getItem(KEY)||"{}");return o&&typeof o==="object"?o:{}}catch(e){return{}}};
 const putAll=o=>{try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}};
-async function derive(pw,ph){
-  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw+"␟"+ph.trim()),"PBKDF2",false,["deriveBits"]);
+async function derive(pw,ph,rp){
+  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw+"␟"+ph.trim()+"␟"+rp.trim().toLowerCase()),"PBKDF2",false,["deriveBits"]);
   const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:new TextEncoder().encode("nyqel-compte-v3"),iterations:310000,hash:"SHA-256"},base,512);
   const id=hex(bits.slice(0,16)),key=await crypto.subtle.importKey("raw",bits.slice(32),{name:"AES-GCM"},false,["encrypt","decrypt"]);return{id,key}}
 async function seal(){if(!ckey||!acc)return;const iv=crypto.getRandomValues(new Uint8Array(12));
@@ -299,16 +300,17 @@ function setMode(m){mode=m;for(const b of document.querySelectorAll(".tabs butto
   $("vpw2").hidden=m!=="new";$("vgo").textContent=m==="new"?"Créer mon compte":"Se connecter";$("verr").textContent=""}
 document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-m]");if(b)setMode(b.dataset.m)});
 function home(){$("vault").hidden=false;$("game").hidden=true;$("birth").hidden=true;$("fab")&&($("fab").hidden=true);
-  ["vpw","vpw2","vph"].forEach(i=>$(i).value="");setMode(Object.keys(all()).length?"log":"new");setTimeout(()=>$("vpw").focus(),50)}
-$("vform").addEventListener("submit",async e=>{e.preventDefault();const pw=$("vpw").value,ph=$("vph").value;$("verr").textContent="";
+  ["vpw","vpw2","vph","vrep"].forEach(i=>$(i).value="");setMode(Object.keys(all()).length?"log":"new");setTimeout(()=>$("vpw").focus(),50)}
+$("vform").addEventListener("submit",async e=>{e.preventDefault();const pw=$("vpw").value,ph=$("vph").value,rp=$("vrep").value;$("verr").textContent="";
   if(!(window.crypto&&crypto.subtle)){$("verr").textContent="Le chiffrement demande une page en https.";return}
   if(mode==="new"){if(pw.length<8){$("verr").textContent="Mot de passe : 8 caractères minimum.";return}if(pw!==$("vpw2").value){$("verr").textContent="Les deux mots de passe ne correspondent pas.";return}
-    if(ph.trim().length<12){$("verr").textContent="Phrase secrète : 12 caractères minimum (plusieurs mots, c'est mieux).";return}}
-  else if(!pw||!ph.trim()){$("verr").textContent="Entre ton mot de passe et ta phrase secrète.";return}
+    if(ph.trim().length<12){$("verr").textContent="Phrase secrète : 12 caractères minimum (plusieurs mots, c'est mieux).";return}
+    if(rp.trim().length<3){$("verr").textContent="Réponse secrète : 3 caractères minimum.";return}}
+  else if(!pw||!ph.trim()||!rp.trim()){$("verr").textContent="Entre ton mot de passe, ta phrase secrète et ta réponse secrète.";return}
   $("vgo").disabled=true;const lab=$("vgo").textContent;$("vgo").textContent="Calcul de la clé…";
-  try{const {id,key}=await derive(pw,ph),box=all()[id];
+  try{const {id,key}=await derive(pw,ph,rp),box=all()[id];
     if(mode==="new"){if(box){$("verr").textContent="Ce compte existe déjà : utilise « Se connecter ».";throw 0}acc=id;ckey=key;S=blank();await seal()}
-    else{if(!box){$("verr").textContent="Aucun compte avec ce mot de passe et cette phrase secrète.";throw 0}
+    else{if(!box){$("verr").textContent="Aucun compte avec ces trois secrets.";throw 0}
       const b=JSON.parse(box),pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(b.iv)},key,unb64(b.ct));acc=id;ckey=key;S=Object.assign(blank(),JSON.parse(new TextDecoder().decode(pt)))}
     $("vault").hidden=true;enter()}
   catch(err){if(!$("verr").textContent)$("verr").textContent="Impossible d'ouvrir ce compte."}
