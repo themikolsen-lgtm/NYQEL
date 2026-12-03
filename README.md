@@ -1,28 +1,35 @@
-# NYQEL
+# NYQEL — le monde caché
 
-Un générateur d'identités **fictives** pour remplir des formulaires de test, des maquettes ou des bases de données de démonstration.
+Un générateur d'habitants pour un monde imaginaire, **Nyqel**. Chaque habitant vit dans sa région sur une carte nocturne, et tout le registre est **chiffré**.
 
-Chaque identité contient : une **identité numérique** en lettres et chiffres (ex. `K7QM-4XP2-9TAR`), un **pseudo** choisi parmi plusieurs propositions, un **e-mail** construit à partir du pseudo, et une fiche complète (prénom, nom, genre, points de vie, adresse, téléphone, mot de passe, métier).
+## Ce que crée l'app
 
-## Utilisation
+- une **identité numérique** en lettres et chiffres, par exemple `NYQ-7K4P-92XM`
+- un **pseudo**, choisi parmi plusieurs propositions
+- une **adresse d'écho** (e-mail) construite à partir du pseudo
+- une fiche : prénom et nom inventés, genre, **points de vie**, région, demeure, faction, vocation, sceau secret et une petite légende
 
-Ouvre `index.html` dans un navigateur. Tout fonctionne dans la page, sans serveur ni dépendance.
+## Le monde
 
-- **Générer une identité** : bouton bleu, ou la barre d'espace
-- Réglages : genre, tranche d'âge, domaine de l'e-mail
-- Copier un champ, tout copier, ou copier en JSON
-- Génération en lot au format CSV (jusqu'à 500 lignes)
+Six régions : Brumevale, Îles d'Obsidienne, Hautes-Cendres, Vaux-Lunaires, Marais d'Ombre et Cité de Verre. Six factions : l'Ordre du Voile, les Veilleurs, les Cartographes de Brume, les Marchands d'Écho, les Sans-Nom et la Cour des Runes.
 
-## Données fictives
-
-- Les e-mails utilisent `example.com`, `example.org` ou `example.net`, des domaines réservés aux exemples (RFC 2606). Aucun message n'y est jamais livré.
-- Les téléphones sont dans les plages que l'ARCEP réserve à la fiction (`01 99 00 …` et `06 39 98 …`).
-- Les mots de passe sont tirés avec `crypto.getRandomValues`.
+Touche une région pour n'afficher que ses habitants, ou touche un point de la carte pour ouvrir la fiche de l'habitant.
 
 ## Points de vie
 
-Les identités n'ont pas d'âge : elles ont des points de vie. 18 ans = 100 PV, puis c'est proportionnel (36 ans = 200 PV, 54 ans = 300 PV).
+Les habitants n'ont pas d'âge. 18 ans = 100 PV, puis c'est proportionnel (36 ans = 200 PV, 54 ans = 300 PV).
 
-## Mobile
+## Chiffrement
 
-La page s'adapte au téléphone, avec un bouton « Générer » toujours visible en bas de l'écran.
+- Au premier lancement, tu choisis une **phrase secrète** (8 caractères minimum).
+- Le registre est chiffré dans le navigateur avec AES-GCM 256 bits. La clé est dérivée de la phrase par PBKDF2-SHA-256 (310 000 tours, sel aléatoire), et un vecteur d'initialisation neuf est tiré à chaque sauvegarde.
+- La phrase n'est jamais enregistrée. Si tu l'oublies, le registre ne peut pas être récupéré.
+- **Verrouiller** efface la clé et les données de la mémoire de la page.
+- **Copier le registre chiffré** permet de garder une sauvegarde, illisible sans la phrase.
+- Les copies « Tout copier », « JSON » et « CSV » sont en clair, puisque tu les demandes toi-même.
+
+## Utilisation
+
+Ouvre `index.html` dans un navigateur, sur une page en https (GitHub Pages) ou en local. Il n'y a ni serveur ni dépendance. Sur mobile, le bouton « Faire naître un habitant » reste fixé en bas de l'écran.
+
+Les adresses d'écho utilisent le domaine réservé `.example` : elles ne reçoivent aucun message.
