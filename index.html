@@ -10,9 +10,9 @@
 <style>
 /* VOICE: iOS doux, version nuit : calme, feutré, un peu énigmatique
    IDEA: un atlas chiffré de mondes cachés qui s'ouvrent à mesure qu'on les habite
-   PICTURE: la carte du monde actif : régions qui luisent, habitants en points de lumière, liens tracés entre eux
+   PICTURE: la fiche de ton habitant, grande, avec son avatar lumineux
    COLOUR and TYPE: nuit #05060b, verre sombre, une couleur d'accent par monde ; police système SF Pro
-   LAYOUT: rangée des mondes, carte, puis fiche et réglages ; une colonne et bouton fixe sur mobile ; coffre plein écran au démarrage */
+   LAYOUT: rangée des mondes, puis fiche et réglages ; une colonne et bouton fixe sur mobile ; coffre plein écran au démarrage */
 :root{color-scheme:dark;--bg:#05060b;--card:rgba(28,28,34,.62);--solid:rgba(44,44,52,.72);--ink:#f5f5f7;--mute:#9a9aa6;
   --line:rgba(255,255,255,.09);--fill:rgba(118,118,128,.24);--acc:#64d2ff;--pink:#ff6fae;--blue:#0a84ff}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -183,17 +183,11 @@ textarea{width:100%;min-height:130px;margin-top:10px;font:13px/1.5 ui-monospace,
   </section>
 
   <div id="game" hidden>
-  <h1 id="title">Nyqel, le monde caché</h1>
+  <div class="whead" style="padding:0;margin-bottom:6px"><h1 id="title" style="margin:0">Nyqel, le monde caché</h1><button class="lockb" id="lock">Se déconnecter</button></div>
   <p class="lead" id="wlead"></p>
 
   <nav class="worlds" id="worlds" aria-label="Mondes"></nav>
 
-  <section class="world glass">
-    <div class="whead"><h2>La carte</h2><span class="count" id="count"></span><button class="lockb" id="lock">Se déconnecter</button></div>
-    <svg class="map" id="map" viewBox="0 0 600 360" role="img" aria-label="Carte du monde, de ton habitant et des autres habitants"></svg>
-    <div class="lkey" id="lkey"></div>
-    <div class="legend" id="legend"></div>
-  </section>
 
   <div class="grid">
     <article class="idc glass" id="card" aria-live="polite">
@@ -321,7 +315,7 @@ $("vform").addEventListener("submit",async e=>{e.preventDefault();const pw=$("vp
     $("vault").hidden=true;enter()}
   catch(err){if(!$("verr").textContent)$("verr").textContent="Impossible d'ouvrir ce compte."}
   $("vgo").disabled=false;$("vgo").textContent=lab});
-function logout(){ckey=null;acc=null;S=null;sel=null;["top","rows","chips","map","legend","worlds","quest","links","stats","lkey","jlist"].forEach(i=>$(i).innerHTML="");$("jtxt").value="";$("jq").value="";home()}
+function logout(){ckey=null;acc=null;S=null;sel=null;["top","rows","chips","worlds","quest","links","stats","jlist"].forEach(i=>$(i).innerHTML="");$("jtxt").value="";$("jq").value="";home()}
 
 /* ---------- Naissance ---------- */
 function idnum(){let s="NYQ";for(let i=0;i<8;i++){if(i%4===0)s+="-";s+=IDC[rnd(IDC.length)]}return s}
@@ -388,7 +382,7 @@ function render(anim){
   $("quest").innerHTML=q;
   const ls=myLinks(),free=WS().npc.filter(n=>!ls.some(x=>x.o===n));
   let L=`<h3>Liens à ${esc(w.n)}</h3>`;
-  L+=ls.length?`<div class="chips">${ls.map(x=>`<button class="chip lchip" data-n="${esc(x.o.id)}"><i style="background:${LT[x.t][1]}"></i>${LT[x.t][0]} · ${esc(x.o.prenom)}</button>`).join("")}</div>`:`<p class="mis" style="color:var(--mute)">Aucun lien ici pour l'instant. Touche un habitant sur la carte pour le découvrir.</p>`;
+  L+=ls.length?`<div class="chips">${ls.map(x=>`<button class="chip lchip" data-n="${esc(x.o.id)}"><i style="background:${LT[x.t][1]}"></i>${LT[x.t][0]} · ${esc(x.o.prenom)}</button>`).join("")}</div>`:`<p class="mis" style="color:var(--mute)">Aucun lien ici pour l'instant. Choisis un habitant ci-dessous pour tisser un lien.</p>`;
   if(free.length)L+=`<div class="linkf"><select id="lt" aria-label="Type de lien">${Object.entries(LT).map(([k,[l]])=>`<option value="${k}">${l}</option>`).join("")}</select><select id="lo" aria-label="Habitant à lier">${free.map(o=>`<option value="${esc(o.id)}"${sel===o.id?" selected":""}>${esc(o.prenom+" "+o.nom)}</option>`).join("")}</select><button class="cp pri" id="lgo">Lier</button></div>`;
   const sn=sel&&npcById(sel);if(sn)L+=`<p class="npcinfo">${esc(sn.prenom+" "+sn.nom)} · ${esc(sn.metier)} · ${esc(sn.faction)} · ${sn.pv} PV · ${esc(sn.region)}</p>`;
   $("links").innerHTML=L;
@@ -397,92 +391,7 @@ function render(anim){
   const c=$("card");if(anim){c.classList.remove("new");void c.offsetWidth;c.classList.add("new")}
   drawMap(anim);drawJournal();
 }
-/* ---------- Carte réaliste (imaginaire) ---------- */
-const TER={nyqel:["brume","iles","volcan","collines","marais","ville"],ozhaira:["sel","ville","dune","oasis","canyon","mont"],thyrnelis:["corail","gouffre","ville","foret","courant","iles"],quorvael:["foret","lac","mont","foret","grotte","ville"]};
-const PAL={nyqel:{sea:"#071726",sea2:"#0c2238",land:"#26322f",land2:"#3a4a43",coast:"#9fc7d6"},ozhaira:{sea:"#0b1420",sea2:"#14202c",land:"#5a4a33",land2:"#7a6646",coast:"#e8d3a8"},
-  thyrnelis:{sea:"#020812",sea2:"#041526",land:"#123238",land2:"#1d4a50",coast:"#40c8e0"},quorvael:{sea:"#0a1422",sea2:"#122236",land:"#3c4a58",land2:"#5d6e80",coast:"#dff4ff"}};
-function rng(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}
-  return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return(h>>>0)/4294967296}}
-function blob(cx,cy,r,R,n=56,rough=.22){const ph=[R()*6.28,R()*6.28,R()*6.28,R()*6.28],pts=[];
-  for(let i=0;i<n;i++){const t=i/n*6.283,k=1+rough*(.55*Math.sin(2*t+ph[0])+.3*Math.sin(3*t+ph[1])+.18*Math.sin(7*t+ph[2])+.1*Math.sin(13*t+ph[3]));pts.push([cx+Math.cos(t)*r*k,cy+Math.sin(t)*r*k*.86])}
-  let d=`M${((pts[0][0]+pts[n-1][0])/2).toFixed(1)},${((pts[0][1]+pts[n-1][1])/2).toFixed(1)}`;
-  for(let i=0;i<n;i++){const p=pts[i],q=pts[(i+1)%n];d+=`Q${p[0].toFixed(1)},${p[1].toFixed(1)} ${((p[0]+q[0])/2).toFixed(1)},${((p[1]+q[1])/2).toFixed(1)}`}return d+"Z"}
-const MAPS={};
-function buildMap(id){if(MAPS[id])return MAPS[id];const R=rng("nyqel-carte-"+id),RG=REGIONS(W[id]),T=TER[id],P=PAL[id];
-  const land=[],deco=[],water=[];
-  // masse continentale : un grand socle + les régions
-  land.push(blob(300,175,205,R,72,.16));
-  RG.forEach((r,i)=>{if(T[i]==="iles"){for(let k=0;k<5;k++){const a=R()*6.28,d=R()*r.r*.7;land.push(blob(r.x+Math.cos(a)*d,r.y+Math.sin(a)*d,10+R()*r.r*.35,R,28,.35))}}
-    else land.push(blob(r.x,r.y,r.r*1.05,R,48,.28))});
-  for(let k=0;k<7;k++){const a=R()*6.28,d=215+R()*60;land.push(blob(300+Math.cos(a)*d,175+Math.sin(a)*d*.78,5+R()*12,R,20,.4))}
-  // terrains
-  const sc=(r,f)=>{const a=R()*6.28,d=Math.sqrt(R())*r.r*.78;return[r.x+Math.cos(a)*d,r.y+Math.sin(a)*d*.86]};
-  RG.forEach((r,i)=>{const t=T[i];
-    if(t==="lac"){water.push(`<path d="${blob(r.x,r.y,r.r*.55,R,40,.3)}" fill="${P.sea2}" stroke="${P.coast}" stroke-opacity=".5" stroke-width=".8"/>`)}
-    if(t==="gouffre")deco.push(`<path d="${blob(r.x,r.y,r.r*.6,R,40,.3)}" fill="url(#abyss)"/>`);
-    const N={mont:22,canyon:14,volcan:12,foret:46,oasis:22,marais:26,dune:20,ville:14,collines:16,sel:18,corail:30,courant:8,brume:10,grotte:14,lac:0,gouffre:6,iles:0}[t]||10;
-    for(let k=0;k<N;k++){const[x,y]=sc(r);const z=.7+R()*.7;
-      if(t==="mont"||t==="grotte"||t==="canyon"){const h=9*z,w=7*z,col=t==="canyon"?"#b4583a":P.land2;deco.push(`<path d="M${x-w},${y+h/2}L${x},${y-h/2}L${x+w},${y+h/2}Z" fill="${col}"/><path d="M${x},${y-h/2}L${x+w},${y+h/2}L${x+w*.15},${y+h/2}Z" fill="#000" opacity=".35"/><path d="M${x-w*.35},${y-h*.05}L${x},${y-h/2}L${x+w*.3},${y-h*.08}" fill="none" stroke="${t==="mont"&&id==="quorvael"||t==="mont"?"#fff":"#e9c6a8"}" stroke-opacity=".7" stroke-width="1"/>`)}
-      else if(t==="volcan"){const h=10*z,w=8*z;deco.push(`<path d="M${x-w},${y+h/2}L${x-1.5},${y-h/2}L${x+1.5},${y-h/2}L${x+w},${y+h/2}Z" fill="#2a2420"/><circle cx="${x}" cy="${y-h/2}" r="2.2" fill="#ff6a2a"/><circle cx="${x}" cy="${y-h/2}" r="6" fill="#ff6a2a" opacity=".18"/>`)}
-      else if(t==="foret"||t==="oasis"){const c=id==="quorvael"?"#2e5a55":id==="thyrnelis"?"#1f6b4a":t==="oasis"?"#2f7a3e":"#24442f";deco.push(`<circle cx="${x}" cy="${y}" r="${3.2*z}" fill="${c}"/><circle cx="${x-z}" cy="${y-z}" r="${1.2*z}" fill="#fff" opacity="${id==="quorvael"?.5:.12}"/>`)}
-      else if(t==="marais"){deco.push(`<path d="M${x-5},${y}h10M${x-3},${y+3}h6" stroke="#5fa37a" stroke-opacity=".55" stroke-width="1"/><path d="M${x},${y-1}v-4M${x+2},${y-1}l1.5,-3" stroke="#7bbf8a" stroke-opacity=".6" stroke-width=".9"/>`)}
-      else if(t==="dune"){deco.push(`<path d="M${x-8*z},${y+2}Q${x},${y-5*z} ${x+8*z},${y+2}" fill="none" stroke="#f1d18a" stroke-opacity=".55" stroke-width="1.2"/>`)}
-      else if(t==="collines"){deco.push(`<path d="M${x-7*z},${y+2}Q${x},${y-6*z} ${x+7*z},${y+2}" fill="${P.land2}" stroke="#ffd88a" stroke-opacity=".35" stroke-width=".8"/>`)}
-      else if(t==="sel"){deco.push(`<path d="M${x-6},${y}l3,-2l4,1l3,-1" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".8"/>`)}
-      else if(t==="ville"){const w=2.5+R()*3,h=2.5+R()*3;deco.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#e8e2d0" opacity=".7"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${r.c}" opacity=".35"/>`)}
-      else if(t==="corail"){deco.push(`<path d="M${x},${y+4}v-4l-3,-3M${x},${y}l3,-4" stroke="#ff7aa8" stroke-opacity=".75" stroke-width="1.2" fill="none"/>`)}
-      else if(t==="courant"){deco.push(`<path d="M${x-14},${y}q7,-6 14,0t14,0" fill="none" stroke="#64d2ff" stroke-opacity=".45" stroke-width="1.2"/>`)}
-      else if(t==="brume"){deco.push(`<ellipse cx="${x}" cy="${y}" rx="${18*z}" ry="${6*z}" fill="#cfe6ff" opacity=".07"/>`)}
-    }
-    if(t==="ville")deco.push(`<circle cx="${r.x}" cy="${r.y}" r="${r.r*.4}" fill="${r.c}" opacity=".22" filter="url(#tint)"/><circle cx="${r.x}" cy="${r.y}" r="3.5" fill="#fff"/><circle cx="${r.x}" cy="${r.y}" r="7" fill="none" stroke="#fff" stroke-opacity=".6"/>`);
-  });
-  // rivières (pas sous l'eau)
-  const rivers=[];if(id!=="thyrnelis"){const src=RG.filter((r,i)=>["mont","volcan","collines","canyon","grotte"].includes(T[i]));
-    src.forEach(r=>{for(let k=0;k<2;k++){let x=r.x,y=r.y,a=R()*6.28,d=`M${x.toFixed(1)},${y.toFixed(1)}`;for(let j=0;j<7;j++){a+=(R()-.5)*.9;const nx=x+Math.cos(a)*24,ny=y+Math.sin(a)*20;d+=`Q${(x+Math.cos(a+.6)*14).toFixed(1)},${(y+Math.sin(a+.6)*12).toFixed(1)} ${nx.toFixed(1)},${ny.toFixed(1)}`;x=nx;y=ny}rivers.push(d)}})}
-  // courbes de niveau et zones hautes
-  const HIGH=["mont","volcan","canyon","grotte","collines"],contours=[],high=[];
-  RG.forEach((r,i)=>{if(!HIGH.includes(T[i]))return;const seed="c"+id+r.id,k=T[i]==="collines"?.75:1;
-    high.push(blob(r.x,r.y,r.r*.95*k,rng(seed),44,.3));
-    [.95,.78,.62,.47,.33,.2].forEach((f,j)=>{if(T[i]==="collines"&&j>3)return;contours.push(`<path d="${blob(r.x+(1-f)*6,r.y-(1-f)*5,r.r*f*k,rng(seed),44,.3)}" fill="none" stroke="${P.coast}" stroke-opacity="${.1+j*.035}" stroke-width="${j%2?.6:.9}"/>`)})});
-  // grandes montagnes avec neige
-  RG.forEach((r,i)=>{if(!["mont","grotte","volcan"].includes(T[i]))return;for(let k=0;k<5;k++){const a=R()*6.28,d=Math.sqrt(R())*r.r*.45,x=r.x+Math.cos(a)*d,y=r.y+Math.sin(a)*d*.86,z=1.6+R()*.8,h=12*z,w=9*z;
-    deco.push(`<path d="M${x-w},${y+h/2}L${x-w*.2},${y-h/2}L${x+w},${y+h/2}Z" fill="${T[i]==="volcan"?"#2a2420":P.land2}"/><path d="M${x-w*.2},${y-h/2}L${x+w},${y+h/2}L${x+w*.1},${y+h/2}Z" fill="#000" opacity=".42"/>`+(T[i]==="volcan"?`<circle cx="${x-w*.2}" cy="${y-h/2}" r="3" fill="#ff6a2a"/><circle cx="${x-w*.2}" cy="${y-h/2}" r="9" fill="#ff6a2a" opacity=".2"/>`:`<path d="M${x-w*.2},${y-h/2}L${x-w*.52},${y-h*.12}L${x-w*.3},${y-h*.2}L${x-w*.12},${y-h*.08}L${x+w*.14},${y-h*.2}Z" fill="#fff" opacity=".85"/>`))}});
-  return MAPS[id]={land,deco:deco.join(""),water:water.join(""),rivers,contours:contours.join(""),high,P}}
-function drawMap(fresh){
-  const id=S.cur,RG=REGIONS(WD()),ws=WS(),h=S.hab,M=buildMap(id),P=M.P,L=M.land.map(d=>`<path d="${d}"/>`).join("");
-  let s=`<defs>
-  <radialGradient id="sea" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="${P.sea2}"/><stop offset="1" stop-color="${P.sea}"/></radialGradient>
-  <radialGradient id="abyss"><stop offset="0" stop-color="#000"/><stop offset=".7" stop-color="#000" stop-opacity=".7"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
-  <radialGradient id="vig" cx="50%" cy="50%" r="70%"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></radialGradient>
-  <pattern id="waves" width="28" height="14" patternUnits="userSpaceOnUse"><path d="M0,10q7,-5 14,0t14,0" fill="none" stroke="${P.coast}" stroke-opacity=".07" stroke-width="1"/></pattern>
-  <filter id="relief" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".014" numOctaves="6" seed="${id.length*7}" result="n"/><feDiffuseLighting in="n" surfaceScale="8" lighting-color="#fff" result="l"><feDistantLight azimuth="235" elevation="35"/></feDiffuseLighting><feSpecularLighting in="n" surfaceScale="8" specularConstant=".55" specularExponent="18" lighting-color="${P.coast}" result="sp"><feDistantLight azimuth="235" elevation="40"/></feSpecularLighting><feComposite in="l" in2="SourceGraphic" operator="in" result="c"/><feComposite in="sp" in2="SourceGraphic" operator="in" result="s2"/><feBlend in="SourceGraphic" in2="c" mode="multiply" result="m"/><feComposite in="s2" in2="m" operator="arithmetic" k2=".45" k3="1"/></filter>
-  <filter id="peaks" x="0" y="0" width="100%" height="100%"><feTurbulence type="turbulence" baseFrequency=".045" numOctaves="4" seed="${id.length*13}" result="n"/><feDiffuseLighting in="n" surfaceScale="14" lighting-color="#fff" result="l"><feDistantLight azimuth="235" elevation="30"/></feDiffuseLighting><feComposite in="l" in2="SourceGraphic" operator="in" result="c"/><feBlend in="SourceGraphic" in2="c" mode="multiply" result="b"/><feGaussianBlur in="SourceAlpha" stdDeviation="9" result="fa"/><feComposite in="b" in2="fa" operator="in"/></filter>
-  <filter id="lift" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="5"/></filter>
-  <filter id="soft"><feGaussianBlur stdDeviation="3"/></filter><filter id="tint" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="14"/></filter>
-  <clipPath id="landclip">${L}</clipPath></defs>
-  <rect width="600" height="360" fill="url(#sea)"/><rect width="600" height="360" fill="url(#waves)"/>
-  <g fill="none" stroke="${P.coast}" stroke-linejoin="round">${[46,34,24,15].map((w,i)=>`<g stroke-width="${w}" stroke-opacity="${.035+i*.02}">${L}</g>`).join("")}</g>
-  <g fill="none" stroke="${P.coast}" stroke-opacity=".18" stroke-width="10" filter="url(#soft)">${L}</g>
-  <g fill="#000" opacity=".6" transform="translate(5,8)" filter="url(#lift)">${L}</g>
-  <g fill="none" stroke="${P.coast}" stroke-opacity=".8" stroke-width="2.2">${L}</g>
-  <g fill="${P.land}" filter="url(#relief)">${L}</g>
-  <g clip-path="url(#landclip)"><g fill="${P.land2}" filter="url(#peaks)" opacity=".75">${M.high.map(d=>`<path d="${d}"/>`).join("")}</g>${M.contours}</g>
-  <g clip-path="url(#landclip)"><g filter="url(#tint)">${RG.map(r=>`<path d="${blob(r.x,r.y,r.r*.95,rng("t"+r.id+id),40,.3)}" fill="${r.c}" opacity=".13"/>`).join("")}</g>${M.water}${M.rivers.map(d=>`<path d="${d}" fill="none" stroke="${P.coast}" stroke-opacity=".55" stroke-width="1.3" stroke-linecap="round"/>`).join("")}${M.deco}</g>
-`;
-  s+=myLinks().map(x=>`<line x1="${+h.x}" y1="${+h.y}" x2="${+x.o.x}" y2="${+x.o.y}" stroke="${LT[x.t][1]}" stroke-width="2" stroke-opacity=".85" ${x.t==="rival"?'stroke-dasharray="5 5"':""}/>`).join("");
-  s+=ws.npc.map(n=>{const r=RG.find(x=>x.id===n.rid),on=sel===n.id;return`<g class="dot" data-n="${esc(n.id)}"><circle cx="${+n.x}" cy="${+n.y}" r="10" fill="transparent"/><circle cx="${+n.x}" cy="${+n.y}" r="${on?6:3.5}" fill="${r?r.c:"#888"}" stroke="#05060b" stroke-width="1.2" ${on?'stroke="#fff" stroke-width="2"':""}><title>${esc(n.prenom+" "+n.nom)}</title></circle></g>`}).join("");
-  s+=`<g class="dot${fresh?" new":""}"><circle cx="${+h.x}" cy="${+h.y}" r="4" fill="none" stroke="#fff" stroke-width="2"/><circle cx="${+h.x}" cy="${+h.y}" r="8" fill="${WD().acc}" stroke="#fff" stroke-width="3"><title>${esc(h.prenom)} (toi)</title></circle></g>`;
-  const halo=`paint-order="stroke" stroke="#05060b" stroke-width="4" stroke-linejoin="round"`;
-  s+=RG.map(r=>`<text x="${r.x}" y="${r.y-r.r*.62}" text-anchor="middle" ${halo} style="font-size:15px;letter-spacing:.04em">${esc(r.n)}</text>`).join("");
-  s+=`<text class="s" x="${Math.min(560,Math.max(40,+h.x))}" y="${+h.y+24}" text-anchor="middle" ${halo} style="fill:#fff;font-weight:700">${esc(h.prenom)}</text>`;
-  s+=`<g transform="translate(560,46)" opacity=".85"><circle r="20" fill="#05060b" fill-opacity=".5" stroke="${P.coast}" stroke-opacity=".5"/><path d="M0,-17L4,0L0,17L-4,0Z" fill="${P.coast}" fill-opacity=".35"/><path d="M0,-17L4,0L-4,0Z" fill="#fff"/><path d="M-17,0L0,-3L17,0L0,3Z" fill="${P.coast}" fill-opacity=".35"/><text y="-23" text-anchor="middle" style="font-size:11px;fill:#fff">N</text></g>`;
-  s+=`<g transform="translate(24,338)"><path d="M0,0h80" stroke="#fff" stroke-width="2"/><path d="M0,-4v8M40,-3v6M80,-4v8" stroke="#fff" stroke-width="1.5"/><text x="40" y="-8" text-anchor="middle" class="s" style="font-size:11px;fill:#ddd">100 lieues</text></g>`;
-  s+=`<rect width="600" height="360" fill="url(#vig)" pointer-events="none"/>`;
-  $("map").innerHTML=s;
-  $("count").textContent=`${ws.npc.length} habitants · ${myLinks().length} lien${myLinks().length>1?"s":""} avec toi`;
-  $("lkey").innerHTML=`<span><i style="background:#fff;height:10px;width:10px;border-radius:50%"></i>Toi</span>`+Object.values(LT).map(([l,c])=>`<span><i style="background:${c}"></i>${l}</span>`).join("");
-  $("legend").innerHTML="";
-}
+function drawMap(){}
 const asText=p=>[...TOP,...FIELDS].map(([k,l])=>`${l} : ${p[k]}${k==="pv"?" PV":""}`).join("\n");
 
 /* ---------- Journal de bord ---------- */
@@ -498,6 +407,7 @@ const jdel={};$("jlist").addEventListener("click",e=>{const b=e.target.closest("
   S.journal=S.journal.filter(x=>x.id!==id);seal();drawJournal()});
 
 /* ---------- Événements ---------- */
+$("card").addEventListener("change",e=>{if(e.target.id==="lo"){sel=e.target.value;render()}});
 $("bgender").addEventListener("click",e=>{const b=e.target.closest("button[data-g]");if(!b)return;bgen=b.dataset.g;for(const x of $("bgender").children)x.setAttribute("aria-pressed",x===b)});
 $("bgo").addEventListener("click",()=>{if(S&&!S.hab)birth()});
 $("block").addEventListener("click",logout);
@@ -513,7 +423,6 @@ $("card").addEventListener("click",e=>{if(!S||!S.hab)return;const h=S.hab;
   else if(id==="qgo")attempt();
   else if(id==="lgo"){const t=$("lt").value,o=$("lo").value;if(!o)return;WS().links.push({b:o,t});S.stats.l++;sel=o;toast(`Lien tissé : ${LT[t][0]} avec ${npcById(o).prenom}`);checkUnlock();seal();render()}
 });
-$("map").addEventListener("click",e=>{const d=e.target.closest(".dot[data-n]");if(!d)return;sel=d.dataset.n;const n=npcById(sel);if(n)toast(`${n.prenom} ${n.nom} · ${n.metier}`);render()});
 $("cpAll").addEventListener("click",e=>{if(S&&S.hab)copy(asText(S.hab),e.currentTarget)});
 $("cpJson").addEventListener("click",e=>{if(!S||!S.hab)return;const {pseudos,x,y,rid,mission,log,id,...o}=S.hab;copy(JSON.stringify({...o,monde:WD().n,liens:myLinks().map(l=>({type:LT[l.t][0],avec:l.o.prenom+" "+l.o.nom}))},null,2),e.currentTarget)});
 $("cpVault").addEventListener("click",e=>{const v=all()[acc];if(v)copy(v,e.currentTarget)});
