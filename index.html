@@ -35,6 +35,14 @@ h1{font-size:clamp(32px,5vw,44px);line-height:1.05;margin:0 0 6px;font-weight:70
 .rows li{display:grid;grid-template-columns:8.5em minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 14px 11px 16px;position:relative}
 .rows li+li::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--line)}
 .k{color:var(--mute);font-size:15px}
+.rows.top{background:color-mix(in srgb,var(--blue) 9%,var(--solid))}
+.rows.top .v.m{font-size:17px;font-weight:600}
+.pick{margin:0 16px 16px;padding:12px 16px 14px;background:var(--solid);border-radius:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{border:0;background:var(--fill);color:var(--ink);border-radius:999px;padding:0 14px;min-height:38px;cursor:pointer;font:500 15px ui-monospace,"SF Mono",Menlo,monospace;transition:transform .15s}
+.chip:active{transform:scale(.95)}
+.chip[aria-pressed=true]{background:var(--blue);color:#fff}
+.chip.more{font-family:-apple-system,system-ui,sans-serif;color:var(--blue);background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
 .v{overflow-wrap:anywhere}
 .v.m{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:15px}
 @media(max-width:520px){.rows li{grid-template-columns:minmax(0,1fr) auto}.k{grid-column:1/-1;margin-bottom:-10px;font-size:13px}}
@@ -67,13 +75,15 @@ textarea{width:100%;min-height:150px;margin-top:10px;font:13px/1.5 ui-monospace,
 <body>
 <main class="band">
   <h1>Générateur d'identités fictives</h1>
-  <p class="lead">Une personne inventée en un clic : nom, date de naissance, adresse, téléphone, e-mail, identifiant et mot de passe. Pratique pour remplir des formulaires de test ou des maquettes.</p>
+  <p class="lead">En un clic : une identité numérique en lettres et chiffres, des pseudos au choix et un e-mail assorti, plus une fiche complète (nom, date de naissance, adresse, téléphone, mot de passe). Pratique pour remplir des formulaires de test ou des maquettes.</p>
 
   <div class="grid">
     <div>
       <article class="idc glass" id="card" aria-live="polite">
         <div class="stamp">FICTIF</div>
         <header><div class="av" id="av"></div><div><div class="who" id="who"></div><div class="sub" id="sub"></div></div></header>
+        <ul class="rows top" id="top"></ul>
+        <div class="pick"><span class="k">Pseudos proposés</span><div class="chips" id="chips"></div></div>
         <ul class="rows" id="rows"></ul>
       </article>
       <section class="hist glass">
@@ -120,6 +130,19 @@ const pick=a=>a[rnd(a.length)];
 const pad=(n,l=2)=>String(n).padStart(l,"0");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const plain=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z]/g,"");
+const ADJ=["Agile","Brave","Calme","Discret","Rapide","Lunaire","Sauvage","Malin","Vif","Solaire","Polaire","Rusé","Zen","Cosmique","Furtif","Electrique"];
+const NOUN=["Loup","Renard","Faucon","Lynx","Panda","Corbeau","Tigre","Dauphin","Hibou","Orque","Phoenix","Koala","Cobra","Pixel","Nova","Comete"];
+const IDC="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+function idnum(){let s="";for(let i=0;i<12;i++){if(i&&i%4===0)s+="-";s+=IDC[rnd(IDC.length)]}return s}
+function suggest(first,last){
+  const f=first.normalize("NFD").replace(/[\u0300-\u036f]/g,""),l=last.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  const cap=w=>w[0].toUpperCase()+w.slice(1).toLowerCase();
+  const out=new Set();
+  const make=[()=>pick(NOUN)+pick(ADJ)+rnd(100),()=>cap(f)+pick(NOUN)+rnd(10),()=>pick(ADJ)+"_"+cap(f).slice(0,4)+rnd(1000),()=>cap(f).slice(0,3)+cap(l).slice(0,3)+rnd(100),()=>pick(NOUN)+"."+pick(ADJ),()=>"x"+cap(f)+"x"+rnd(100)];
+  while(out.size<4)out.add(pick(make)().replace(/[^A-Za-z0-9._]/g,""));
+  return[...out]
+}
+const mail=p=>p.toLowerCase().replace(/[^a-z0-9._]/g,"")+"@"+$("dom").value;
 function password(){const cs="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!?#%&*+-";let p="";for(let i=0;i<14;i++)p+=cs[rnd(cs.length)];return p}
 function make(){
   let g=gsel;if(g==="any")g=rnd(2)?"f":"m";
@@ -128,33 +151,41 @@ function make(){
   const now=new Date(),hi=new Date(now.getFullYear()-age,now.getMonth(),now.getDate()),lo=new Date(now.getFullYear()-age-1,now.getMonth(),now.getDate()+1);
   const bd=new Date(lo.getTime()+rnd(Math.max(1,Math.round((hi-lo)/864e5)))*864e5);
   const [city,zip]=pick(C);
-  const user=plain(first)+["",".","_"][rnd(3)]+plain(last)+(rnd(2)?rnd(100):"");
+  const pseudos=suggest(first,last);
   const phone=rnd(2)?`06 39 98 ${pad(rnd(100))} ${pad(rnd(100))}`:`01 99 00 ${pad(rnd(100))} ${pad(rnd(100))}`;
   return{genre:g==="f"?"Femme":"Homme",prenom:first,nom:last.toUpperCase(),
     naissance:`${pad(bd.getDate())}/${pad(bd.getMonth()+1)}/${bd.getFullYear()}`,age,
     adresse:`${1+rnd(120)} ${pick(ST)}, ${zip} ${city}`,telephone:phone,
-    email:`${user}@${$("dom").value}`,identifiant:user,motdepasse:password(),metier:pick(J)[g==="f"?0:1]}
+    idnum:idnum(),pseudos,pseudo:pseudos[0],email:mail(pseudos[0]),motdepasse:password(),metier:pick(J)[g==="f"?0:1]}
 }
-const FIELDS=[["prenom","Prénom"],["nom","Nom"],["genre","Genre"],["naissance","Né·e le"],["adresse","Adresse"],["telephone","Téléphone",1],["email","E-mail",1],["identifiant","Identifiant",1],["motdepasse","Mot de passe",1],["metier","Métier"]];
+const TOP=[["idnum","Identité numérique",1],["pseudo","Pseudo",1],["email","E-mail",1]];
+const FIELDS=[["prenom","Prénom"],["nom","Nom"],["genre","Genre"],["naissance","Né·e le"],["adresse","Adresse"],["telephone","Téléphone",1],["motdepasse","Mot de passe",1],["metier","Métier"]];
 let cur=null,hist=[],gsel="any";
 async function copy(text,btn){try{await navigator.clipboard.writeText(text);const t=btn.textContent;btn.textContent="Copié";btn.classList.add("ok");setTimeout(()=>{btn.textContent=t;btn.classList.remove("ok")},1200)}catch(e){btn.textContent="Copie refusée"}}
 function render(p,anim){
   cur=p;$("av").textContent=p.prenom[0]+p.nom[0];const G=[["#64d2ff","#0a84ff"],["#ff9fce","#ff375f"],["#ffd36e","#ff9f0a"],["#7ee0a1","#30b158"],["#c6a6ff","#8e5cf7"],["#9fb4ff","#5e5ce6"]];const h=[...p.prenom+p.nom].reduce((a,c)=>a+c.charCodeAt(0),0)%G.length;$("av").style.background=`linear-gradient(160deg,${G[h][0]},${G[h][1]})`;
   $("who").textContent=`${p.prenom} ${p.nom}`;$("sub").textContent=`${p.age} ans · ${p.metier}`;
+  const row=([k,l,m])=>`<li><span class="k">${l}</span><span class="v${m?" m":""}">${esc(p[k])}</span><button class="cp" data-k="${k}" aria-label="Copier ${l}">Copier</button></li>`;
+  $("top").innerHTML=TOP.map(row).join("");
+  $("chips").innerHTML=p.pseudos.map(x=>`<button class="chip" aria-pressed="${x===p.pseudo}" data-p="${esc(x)}">${esc(x)}</button>`).join("")+`<button class="chip more" id="more">Autres pseudos</button>`;
   $("rows").innerHTML=FIELDS.map(([k,l,m])=>`<li><span class="k">${l}</span><span class="v${m?" m":""}">${esc(p[k])}</span><button class="cp" data-k="${k}" aria-label="Copier ${l}">Copier</button></li>`).join("");
   const c=$("card");if(anim){c.classList.remove("new");void c.offsetWidth;c.classList.add("new")}
 }
 function drawHist(){$("hist").innerHTML=hist.length?hist.map((p,i)=>`<li><button data-i="${i}">${esc(p.prenom)} ${esc(p.nom)}</button></li>`).join(""):`<li class="empty">Les identités générées apparaîtront ici.</li>`}
 function gen(){const p=make();hist.unshift(p);hist=hist.slice(0,12);render(p,true);drawHist()}
-const asText=p=>FIELDS.map(([k,l])=>`${l} : ${p[k]}`).join("\n");
+const asText=p=>[...TOP,...FIELDS].map(([k,l])=>`${l} : ${p[k]}`).join("\n");
 $("go").addEventListener("click",gen);
+$("dom").addEventListener("change",()=>{if(cur){cur.email=mail(cur.pseudo);render(cur,false)}});
 $("gender").addEventListener("click",e=>{const b=e.target.closest("button[data-g]");if(!b)return;gsel=b.dataset.g;for(const x of $("gender").children)x.setAttribute("aria-pressed",x===b)});
-$("rows").addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(b)copy(cur[b.dataset.k],b)});
+$("card").addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(b)copy(cur[b.dataset.k],b)});
+$("chips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.id==="more")cur.pseudos=suggest(cur.prenom,cur.nom);
+  cur.pseudo=b.id==="more"?cur.pseudos[0]:b.dataset.p;cur.email=mail(cur.pseudo);render(cur,false)});
 $("hist").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(b)render(hist[+b.dataset.i],true)});
 $("cpAll").addEventListener("click",e=>copy(asText(cur),e.currentTarget));
-$("cpJson").addEventListener("click",e=>copy(JSON.stringify(cur,null,2),e.currentTarget));
+$("cpJson").addEventListener("click",e=>{const {pseudos,...o}=cur;copy(JSON.stringify(o,null,2),e.currentTarget)});
 $("batch").addEventListener("click",()=>{
-  const n=Math.max(1,Math.min(500,+$("n").value||10));const keys=["prenom","nom","genre","naissance","age","adresse","telephone","email","identifiant","motdepasse","metier"];
+  const n=Math.max(1,Math.min(500,+$("n").value||10));const keys=["idnum","pseudo","email","prenom","nom","genre","naissance","age","adresse","telephone","motdepasse","metier"];
   const q=v=>`"${String(v).replace(/"/g,'""')}"`;
   const lines=[keys.join(",")];for(let i=0;i<n;i++){const p=make();lines.push(keys.map(k=>q(p[k])).join(","))}
   $("csv").hidden=false;$("cpCsv").hidden=false;$("csv").value=lines.join("\n")});

@@ -2,7 +2,7 @@
 
 Un générateur d'identités **fictives** pour remplir des formulaires de test, des maquettes ou des bases de données de démonstration.
 
-Chaque identité contient : prénom, nom, genre, date de naissance et âge, adresse, téléphone, e-mail, identifiant, mot de passe et métier.
+Chaque identité contient : une **identité numérique** en lettres et chiffres (ex. `K7QM-4XP2-9TAR`), un **pseudo** choisi parmi plusieurs propositions, un **e-mail** construit à partir du pseudo, et une fiche complète (prénom, nom, genre, date de naissance, adresse, téléphone, mot de passe, métier).
 
 ## Utilisation
 
