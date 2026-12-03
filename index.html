@@ -2,7 +2,10 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2f2f7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NYQEL">
 <title>NYQEL – Identités fictives</title>
 <style>
 /* VOICE: doux, calme, comme une app native iOS 27
@@ -35,6 +38,9 @@ h1{font-size:clamp(32px,5vw,44px);line-height:1.05;margin:0 0 6px;font-weight:70
 .rows li{display:grid;grid-template-columns:8.5em minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 14px 11px 16px;position:relative}
 .rows li+li::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--line)}
 .k{color:var(--mute);font-size:15px}
+.pvb{display:flex;align-items:center;gap:10px}.pvb b{font-weight:600;white-space:nowrap}
+.pvb i{flex:1;height:8px;border-radius:99px;background:var(--fill);position:relative;overflow:hidden;max-width:180px}
+.pvb i::after{content:"";position:absolute;inset:0;width:var(--w);border-radius:99px;background:linear-gradient(90deg,#34c759,#30d158)}
 .rows.top{background:color-mix(in srgb,var(--blue) 9%,var(--solid))}
 .rows.top .v.m{font-size:17px;font-weight:600}
 .pick{margin:0 16px 16px;padding:12px 16px 14px;background:var(--solid);border-radius:18px}
@@ -69,13 +75,26 @@ select,input{width:100%;font:17px -apple-system,system-ui,sans-serif;padding:10p
 .hist button{border:0;background:var(--solid);color:var(--ink);border-radius:999px;padding:8px 16px;min-height:40px;cursor:pointer;font:15px -apple-system,system-ui,sans-serif;box-shadow:0 0 0 .5px var(--line)}
 .empty{color:var(--mute);font-size:15px}
 textarea{width:100%;min-height:150px;margin-top:10px;font:13px/1.5 ui-monospace,Menlo,monospace;border-radius:14px;border:0;background:var(--fill);color:var(--ink);padding:12px}
+.fab{display:none}
+@media(max-width:760px){
+  .band{padding:max(20px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) calc(110px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+  h1{font-size:30px}.lead{font-size:15px;margin-bottom:18px}
+  .glass{border-radius:24px}
+  .idc header{padding:22px 16px 14px}.av{width:80px;height:80px;font-size:30px}
+  .rows,.pick{margin-inline:10px}
+  .panel .go{display:none}
+  .fab{display:block;position:fixed;left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:10;min-height:56px;border:0;border-radius:18px;background:var(--blue);color:#fff;font:600 17px -apple-system,system-ui,sans-serif;box-shadow:0 12px 30px -8px rgba(0,60,180,.55),0 0 0 .5px rgba(255,255,255,.3) inset}
+  .fab:active{transform:scale(.97)}
+  .hist{padding:16px}
+}
+input,select,textarea{font-size:16px}
 @media(prefers-reduced-motion:no-preference){.idc.new{animation:pop .45s cubic-bezier(.2,.9,.3,1.2)}@keyframes pop{from{transform:scale(.97);opacity:.5}}}
 </style>
 </head>
 <body>
 <main class="band">
   <h1>Générateur d'identités fictives</h1>
-  <p class="lead">En un clic : une identité numérique en lettres et chiffres, des pseudos au choix et un e-mail assorti, plus une fiche complète (nom, date de naissance, adresse, téléphone, mot de passe). Pratique pour remplir des formulaires de test ou des maquettes.</p>
+  <p class="lead">En un clic : une identité numérique en lettres et chiffres, des pseudos au choix et un e-mail assorti, plus une fiche complète (nom, points de vie, adresse, téléphone, mot de passe). Pratique pour remplir des formulaires de test ou des maquettes.</p>
 
   <div class="grid">
     <div>
@@ -97,8 +116,8 @@ textarea{width:100%;min-height:150px;margin-top:10px;font:13px/1.5 ui-monospace,
       <label id="glab">Genre</label>
       <div class="seg" id="gender" role="group" aria-labelledby="glab"><button data-g="any" aria-pressed="true">Au hasard</button><button data-g="f" aria-pressed="false">Femme</button><button data-g="m" aria-pressed="false">Homme</button></div>
       <div class="two">
-        <div><label for="amin">Âge min.</label><input id="amin" type="number" min="18" max="99" value="18"></div>
-        <div><label for="amax">Âge max.</label><input id="amax" type="number" min="18" max="99" value="65"></div>
+        <div><label for="amin">Points de vie min.</label><input id="amin" type="number" min="100" max="999" value="100"></div>
+        <div><label for="amax">Points de vie max.</label><input id="amax" type="number" min="100" max="999" value="361"></div>
       </div>
       <label for="dom">Domaine e-mail</label>
       <select id="dom" aria-label="Domaine e-mail"><option>example.com</option><option>example.org</option><option>example.net</option></select>
@@ -111,10 +130,11 @@ textarea{width:100%;min-height:150px;margin-top:10px;font:13px/1.5 ui-monospace,
       <div class="two"><input id="n" type="number" min="1" max="500" value="10"><button class="cp" id="batch">Créer le CSV</button></div>
       <textarea id="csv" readonly placeholder="Le CSV apparaîtra ici" hidden></textarea>
       <button class="cp" id="cpCsv" hidden style="margin-top:8px;width:100%">Copier le CSV</button>
-      <p class="note">Toutes les données sont inventées. Les e-mails utilisent des domaines réservés aux exemples (ils ne reçoivent aucun message) et les numéros de téléphone font partie des plages que l'ARCEP réserve à la fiction.</p>
+      <p class="note">Toutes les données sont inventées. Les e-mails utilisent des domaines réservés aux exemples (ils ne reçoivent aucun message) et les numéros de téléphone font partie des plages que l'ARCEP réserve à la fiction. Points de vie : 18 ans = 100 PV, puis proportionnel (36 ans = 200 PV).</p>
     </aside>
   </div>
 </main>
+<button class="fab" id="fab">Générer une identité</button>
 
 <script>
 {
@@ -146,35 +166,35 @@ const mail=p=>p.toLowerCase().replace(/[^a-z0-9._]/g,"")+"@"+$("dom").value;
 function password(){const cs="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!?#%&*+-";let p="";for(let i=0;i<14;i++)p+=cs[rnd(cs.length)];return p}
 function make(){
   let g=gsel;if(g==="any")g=rnd(2)?"f":"m";
-  let amin=Math.max(18,Math.min(99,+$("amin").value||18)),amax=Math.max(18,Math.min(99,+$("amax").value||65));if(amin>amax)[amin,amax]=[amax,amin];
-  const first=pick(g==="f"?F:M),last=pick(L),age=amin+rnd(amax-amin+1);
-  const now=new Date(),hi=new Date(now.getFullYear()-age,now.getMonth(),now.getDate()),lo=new Date(now.getFullYear()-age-1,now.getMonth(),now.getDate()+1);
-  const bd=new Date(lo.getTime()+rnd(Math.max(1,Math.round((hi-lo)/864e5)))*864e5);
+  let amin=Math.max(100,Math.min(999,+$("amin").value||100)),amax=Math.max(100,Math.min(999,+$("amax").value||361));if(amin>amax)[amin,amax]=[amax,amin];
+  const first=pick(g==="f"?F:M),last=pick(L),pv=amin+rnd(amax-amin+1);
   const [city,zip]=pick(C);
   const pseudos=suggest(first,last);
   const phone=rnd(2)?`06 39 98 ${pad(rnd(100))} ${pad(rnd(100))}`:`01 99 00 ${pad(rnd(100))} ${pad(rnd(100))}`;
   return{genre:g==="f"?"Femme":"Homme",prenom:first,nom:last.toUpperCase(),
-    naissance:`${pad(bd.getDate())}/${pad(bd.getMonth()+1)}/${bd.getFullYear()}`,age,
+    pv,
     adresse:`${1+rnd(120)} ${pick(ST)}, ${zip} ${city}`,telephone:phone,
     idnum:idnum(),pseudos,pseudo:pseudos[0],email:mail(pseudos[0]),motdepasse:password(),metier:pick(J)[g==="f"?0:1]}
 }
 const TOP=[["idnum","Identité numérique",1],["pseudo","Pseudo",1],["email","E-mail",1]];
-const FIELDS=[["prenom","Prénom"],["nom","Nom"],["genre","Genre"],["naissance","Né·e le"],["adresse","Adresse"],["telephone","Téléphone",1],["motdepasse","Mot de passe",1],["metier","Métier"]];
+const FIELDS=[["prenom","Prénom"],["nom","Nom"],["genre","Genre"],["pv","Points de vie"],["adresse","Adresse"],["telephone","Téléphone",1],["motdepasse","Mot de passe",1],["metier","Métier"]];
 let cur=null,hist=[],gsel="any";
 async function copy(text,btn){try{await navigator.clipboard.writeText(text);const t=btn.textContent;btn.textContent="Copié";btn.classList.add("ok");setTimeout(()=>{btn.textContent=t;btn.classList.remove("ok")},1200)}catch(e){btn.textContent="Copie refusée"}}
 function render(p,anim){
   cur=p;$("av").textContent=p.prenom[0]+p.nom[0];const G=[["#64d2ff","#0a84ff"],["#ff9fce","#ff375f"],["#ffd36e","#ff9f0a"],["#7ee0a1","#30b158"],["#c6a6ff","#8e5cf7"],["#9fb4ff","#5e5ce6"]];const h=[...p.prenom+p.nom].reduce((a,c)=>a+c.charCodeAt(0),0)%G.length;$("av").style.background=`linear-gradient(160deg,${G[h][0]},${G[h][1]})`;
-  $("who").textContent=`${p.prenom} ${p.nom}`;$("sub").textContent=`${p.age} ans · ${p.metier}`;
-  const row=([k,l,m])=>`<li><span class="k">${l}</span><span class="v${m?" m":""}">${esc(p[k])}</span><button class="cp" data-k="${k}" aria-label="Copier ${l}">Copier</button></li>`;
+  $("who").textContent=`${p.prenom} ${p.nom}`;$("sub").textContent=`${p.pv} PV · ${p.metier}`;
+  const row=([k,l,m])=>`<li><span class="k">${l}</span><span class="v${m?" m":""}">${k==="pv"?pvBar(p.pv):esc(p[k])}</span><button class="cp" data-k="${k}" aria-label="Copier ${l}">Copier</button></li>`;
   $("top").innerHTML=TOP.map(row).join("");
   $("chips").innerHTML=p.pseudos.map(x=>`<button class="chip" aria-pressed="${x===p.pseudo}" data-p="${esc(x)}">${esc(x)}</button>`).join("")+`<button class="chip more" id="more">Autres pseudos</button>`;
-  $("rows").innerHTML=FIELDS.map(([k,l,m])=>`<li><span class="k">${l}</span><span class="v${m?" m":""}">${esc(p[k])}</span><button class="cp" data-k="${k}" aria-label="Copier ${l}">Copier</button></li>`).join("");
+  $("rows").innerHTML=FIELDS.map(([k,l,m])=>`<li><span class="k">${l}</span><span class="v${m?" m":""}">${k==="pv"?pvBar(p.pv):esc(p[k])}</span><button class="cp" data-k="${k}" aria-label="Copier ${l}">Copier</button></li>`).join("");
   const c=$("card");if(anim){c.classList.remove("new");void c.offsetWidth;c.classList.add("new")}
 }
 function drawHist(){$("hist").innerHTML=hist.length?hist.map((p,i)=>`<li><button data-i="${i}">${esc(p.prenom)} ${esc(p.nom)}</button></li>`).join(""):`<li class="empty">Les identités générées apparaîtront ici.</li>`}
 function gen(){const p=make();hist.unshift(p);hist=hist.slice(0,12);render(p,true);drawHist()}
-const asText=p=>[...TOP,...FIELDS].map(([k,l])=>`${l} : ${p[k]}`).join("\n");
+const pvBar=v=>`<span class="pvb"><b>${v} PV</b><i style="--w:${Math.min(100,v/10)}%"></i></span>`;
+const asText=p=>[...TOP,...FIELDS].map(([k,l])=>`${l} : ${p[k]}${k==="pv"?" PV":""}`).join("\n");
 $("go").addEventListener("click",gen);
+$("fab").addEventListener("click",()=>{gen();window.scrollTo({top:0,behavior:"smooth"})});
 $("dom").addEventListener("change",()=>{if(cur){cur.email=mail(cur.pseudo);render(cur,false)}});
 $("gender").addEventListener("click",e=>{const b=e.target.closest("button[data-g]");if(!b)return;gsel=b.dataset.g;for(const x of $("gender").children)x.setAttribute("aria-pressed",x===b)});
 $("card").addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(b)copy(cur[b.dataset.k],b)});
@@ -185,7 +205,7 @@ $("hist").addEventListener("click",e=>{const b=e.target.closest("button[data-i]"
 $("cpAll").addEventListener("click",e=>copy(asText(cur),e.currentTarget));
 $("cpJson").addEventListener("click",e=>{const {pseudos,...o}=cur;copy(JSON.stringify(o,null,2),e.currentTarget)});
 $("batch").addEventListener("click",()=>{
-  const n=Math.max(1,Math.min(500,+$("n").value||10));const keys=["idnum","pseudo","email","prenom","nom","genre","naissance","age","adresse","telephone","motdepasse","metier"];
+  const n=Math.max(1,Math.min(500,+$("n").value||10));const keys=["idnum","pseudo","email","prenom","nom","genre","pv","adresse","telephone","motdepasse","metier"];
   const q=v=>`"${String(v).replace(/"/g,'""')}"`;
   const lines=[keys.join(",")];for(let i=0;i<n;i++){const p=make();lines.push(keys.map(k=>q(p[k])).join(","))}
   $("csv").hidden=false;$("cpCsv").hidden=false;$("csv").value=lines.join("\n")});
