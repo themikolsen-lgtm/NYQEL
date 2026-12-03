@@ -11,6 +11,13 @@ Une seconde vie numérique dans des mondes inventés. Chaque compte fait naître
   - une **réponse secrète** (3 caractères minimum ; les majuscules et les espaces autour ne comptent pas)
 - Il faut les trois pour se connecter. Ensemble, ils *sont* ton compte et chiffrent tout.
 - Un compte = **un habitant**, pour toujours. Il naît à Nyqel, le premier monde.
+- À la création, ton habitant doit **obligatoirement rejoindre un village** de Nyqel. Ce choix est définitif :
+  - Brumeveille (Brumevale)
+  - Sablier-Noir (Îles d'Obsidienne)
+  - Braisecœur (Hautes-Cendres)
+  - Argentclos (Vaux-Lunaires)
+  - Ombrelac (Marais d'Ombre)
+  - Prismeval (Cité de Verre)
 - Plusieurs comptes peuvent exister sur un même appareil.
 
 ## Ton habitant

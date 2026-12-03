@@ -135,6 +135,12 @@ textarea{width:100%;min-height:130px;margin-top:10px;font:13px/1.5 ui-monospace,
 .birth{max-width:560px;margin:0 auto;padding:30px 24px;text-align:center}
 .birth p{color:var(--mute)}
 .birth label{text-align:left}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px;text-align:left}
+.vil{border:0;background:var(--fill);color:var(--ink);border-radius:18px;padding:14px 16px;cursor:pointer;font:inherit;text-align:left;display:flex;flex-direction:column;gap:2px;min-height:44px;box-shadow:inset 0 0 0 1.5px transparent;transition:box-shadow .2s,background .2s}
+.vil b{font-size:17px;display:flex;align-items:center;gap:8px}.vil b i{width:10px;height:10px;border-radius:50%;flex:none}
+.vil span{font-size:14px;color:var(--mute)}
+.vil[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 18%,rgba(44,44,52,.72));box-shadow:inset 0 0 0 2px var(--acc)}
+.go:disabled{opacity:.45;box-shadow:none;cursor:default}
 .npcinfo{font-size:14px;color:var(--mute);margin-top:8px}
 [hidden]{display:none!important}
 @media(max-width:760px){
@@ -176,9 +182,9 @@ textarea{width:100%;min-height:130px;margin-top:10px;font:13px/1.5 ui-monospace,
     <p>Un seul habitant par compte. Il sera ta vie numérique : son nom, son identité numérique, son pseudo et son adresse d'écho t'appartiendront. Il naîtra à Nyqel, le premier monde.</p>
     <label id="bglab">Genre</label>
     <div class="seg" id="bgender" role="group" aria-labelledby="bglab"><button data-g="any" aria-pressed="true">Au hasard</button><button data-g="f" aria-pressed="false">Féminin</button><button data-g="m" aria-pressed="false">Masculin</button></div>
-    <label for="bregion">Région de naissance à Nyqel</label>
-    <select id="bregion"></select>
-    <button class="go" id="bgo">Faire naître mon habitant</button>
+    <label id="bvlab">Ton village <b style="color:var(--pink)">(obligatoire)</b></label>
+    <div class="vgrid" id="bvillage" role="group" aria-labelledby="bvlab"></div>
+    <button class="go" id="bgo" disabled>Choisis d'abord ton village</button>
     <div class="acts"><button class="cp" id="block">Se déconnecter</button></div>
   </section>
 
@@ -195,6 +201,7 @@ textarea{width:100%;min-height:130px;margin-top:10px;font:13px/1.5 ui-monospace,
       <header><div class="av" id="av"></div><div><div class="who" id="who"></div><div class="sub" id="sub"></div></div></header>
       <ul class="rows top" id="top"></ul>
       <div class="box"><h3>Pseudos proposés</h3><div class="chips" id="chips"></div></div>
+      <div class="box" id="vneed" hidden></div>
       <div class="box" id="quest"></div>
       <div class="box" id="links"></div>
       <ul class="rows" id="rows"></ul>
@@ -329,8 +336,11 @@ function place(w,rid){const RG=REGIONS(w),r=RG.find(x=>x.id===rid)||pick(RG),ang
 function person(w,g,rid){if(g==="any")g=rnd(2)?"f":"m";
   const first=cap((pick(w.SA)+pick(w.SB)+pick(g==="f"?w.SF:w.SM)).toLowerCase()),lb=pick(w.LB),last=pick(w.LA)+(lb.startsWith("d'")?" "+lb:rnd(2)?lb:"-"+lb),fa=pick(w.FA);
   return{id:idnum(),prenom:first,nom:last,genre:g==="f"?"Féminin":"Masculin",pv:100+rnd(261),faction:fa[0],devise:fa[1],metier:pick(w.JOB)[g==="f"?0:1],secret:pick(w.MOT),...place(w,rid)}}
-function birth(){const w=W.nyqel,p=person(w,bgen,$("bregion").value),ps=suggest(p.prenom,p.nom,w);
-  S.hab={...p,idnum:p.id,pseudos:ps,pseudo:ps[0],email:mail(ps[0]),sceau:sceau(),log:[],mission:null,ne:new Date().toLocaleDateString("fr-FR"),monde:"nyqel"};
+const VIL=[["r0","Brumeveille","au bord du brouillard, où l'on allume les lanternes à l'aube"],["r1","Sablier-Noir","sur un îlot de verre noir, où le temps coule à l'envers"],["r2","Braisecœur","au pied des volcans, où chaque foyer garde une braise éternelle"],["r3","Argentclos","dans les collines d'argent, où l'on lit les phases de la lune"],["r4","Ombrelac","sur pilotis au-dessus des eaux immobiles"],["r5","Prismeval","au cœur de la Cité de Verre, entre les tours qui chantent"]];
+let bvil=null;
+const vilCards=cur=>VIL.map(([rid,n,d])=>{const r=REGIONS(W.nyqel).find(x=>x.id===rid);return`<button type="button" class="vil" data-v="${esc(n)}" aria-pressed="${cur===n}"><b><i style="background:${r.c}"></i>${esc(n)}</b><span>${esc(r.n)} · ${esc(d)}</span></button>`}).join("");
+function birth(){if(!bvil)return;const v=VIL.find(x=>x[1]===bvil),w=W.nyqel,p=person(w,bgen,v[0]),ps=suggest(p.prenom,p.nom,w);
+  S.hab={...p,village:v[1],idnum:p.id,pseudos:ps,pseudo:ps[0],email:mail(ps[0]),sceau:sceau(),log:[],mission:null,ne:new Date().toLocaleDateString("fr-FR"),monde:"nyqel"};
   S.cur="nyqel";ensureNpc("nyqel");seal();toast(`${p.prenom} est né·e à Nyqel`);enter()}
 function ensureNpc(id){const ws=WS(id);if(!ws.npc.length)for(let i=0;i<10;i++)ws.npc.push(person(W[id],"any"));return ws}
 
@@ -352,12 +362,12 @@ function travel(id){if(!S.unl.includes(id)||id===S.cur)return;S.cur=id;ensureNpc
 
 /* ---------- Affichage ---------- */
 const TOP=[["idnum","Identité numérique",1],["pseudo","Pseudo",1],["email","Adresse d'écho",1]];
-const FIELDS=[["prenom","Prénom"],["nom","Nom"],["genre","Genre"],["pv","Points de vie"],["region","Région"],["adresse","Demeure"],["faction","Faction"],["metier","Vocation"],["ne","Né·e le"],["sceau","Sceau secret",1]];
+const FIELDS=[["prenom","Prénom"],["nom","Nom"],["genre","Genre"],["pv","Points de vie"],["region","Région"],["adresse","Demeure"],["village","Village"],["faction","Faction"],["metier","Vocation"],["ne","Né·e le"],["sceau","Sceau secret",1]];
 const pvBar=v=>`<span class="pvb"><b>${v} PV</b><i style="--w:${Math.min(100,v/10)}%"></i></span>`;
 const row=p=>([k,l,m])=>`<li><span class="k">${l}</span><span class="v${m?" m":""}">${k==="pv"?pvBar(+p.pv):esc(p[k])}</span><button class="cp" data-k="${k}" aria-label="Copier ${l}">Copier</button></li>`;
 async function copy(text,btn){try{await navigator.clipboard.writeText(text);const t=btn.textContent;btn.textContent="Copié";btn.classList.add("ok");setTimeout(()=>{btn.textContent=t;btn.classList.remove("ok")},1200)}catch(e){btn.textContent="Copie refusée"}}
 function enter(){if(!S.hab){$("game").hidden=true;$("birth").hidden=false;
-    $("bregion").innerHTML=`<option value="any">Au hasard</option>`+REGIONS(W.nyqel).map(r=>`<option value="${r.id}">${esc(r.n)} (${esc(r.d)})</option>`).join("");return}
+    bvil=null;$("bvillage").innerHTML=vilCards(null);$("bgo").disabled=true;$("bgo").textContent="Choisis d'abord ton village";return}
   $("birth").hidden=true;$("game").hidden=false;ensureNpc(S.cur);render()}
 function render(anim){
   const h=S.hab,w=WD(),RG=REGIONS(w),r=RG.find(x=>x.id===h.rid)||RG[0];
@@ -372,6 +382,7 @@ function render(anim){
   $("tag").textContent=`Ta vie numérique`;
   $("top").innerHTML=TOP.map(row(h)).join("");
   $("chips").innerHTML=h.pseudos.map(x=>`<button class="chip" aria-pressed="${x===h.pseudo}" data-p="${esc(x)}">${esc(x)}</button>`).join("")+`<button class="chip more" id="more">Autres pseudos</button>`;
+  $("vneed").hidden=!!h.village;if(!h.village)$("vneed").innerHTML=`<h3>Choisis ton village (obligatoire)</h3><p class="mis">Chaque habitant appartient à un village de Nyqel. Ce choix est définitif.</p><div class="vgrid" id="vpick">${vilCards(null)}</div>`;
   let q=`<h3>Mission à ${esc(w.n)}</h3>`;
   if(h.pv<=0)q+=`<p class="mis">${esc(h.prenom)} est épuisé·e : plus aucun point de vie pour partir en mission.</p>`;
   else if(h.mission&&h.mission.w===S.cur){const m=h.mission,c=Math.round(chance(m)*100);
@@ -409,7 +420,8 @@ const jdel={};$("jlist").addEventListener("click",e=>{const b=e.target.closest("
 /* ---------- Événements ---------- */
 $("card").addEventListener("change",e=>{if(e.target.id==="lo"){sel=e.target.value;render()}});
 $("bgender").addEventListener("click",e=>{const b=e.target.closest("button[data-g]");if(!b)return;bgen=b.dataset.g;for(const x of $("bgender").children)x.setAttribute("aria-pressed",x===b)});
-$("bgo").addEventListener("click",()=>{if(S&&!S.hab)birth()});
+$("bgo").addEventListener("click",()=>{if(S&&!S.hab&&bvil)birth()});
+$("bvillage").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;bvil=b.dataset.v;$("bvillage").innerHTML=vilCards(bvil);$("bgo").disabled=false;$("bgo").textContent="Faire naître mon habitant à "+bvil});
 $("block").addEventListener("click",logout);
 $("lock").addEventListener("click",logout);
 $("worlds").addEventListener("click",e=>{const b=e.target.closest("button[data-w]");if(b)travel(b.dataset.w)});
@@ -417,6 +429,7 @@ $("card").addEventListener("click",e=>{if(!S||!S.hab)return;const h=S.hab;
   const k=e.target.closest("button[data-k]");if(k)return copy(String(h[k.dataset.k]),k);
   const n=e.target.closest("button[data-n]");if(n){sel=n.dataset.n;render();return}
   const p=e.target.closest("button[data-p]");if(p){h.pseudo=p.dataset.p;h.email=mail(h.pseudo);seal();render();return}
+  const vb=e.target.closest("#vpick button[data-v]");if(vb&&!h.village){h.village=vb.dataset.v;seal();toast(`${h.prenom} rejoint le village de ${h.village}`);render();return}
   const id=e.target.id;
   if(id==="more"){h.pseudos=suggest(h.prenom,h.nom,W.nyqel);h.pseudo=h.pseudos[0];h.email=mail(h.pseudo);seal();render()}
   else if(id==="qnew"){newMission();seal();render()}
