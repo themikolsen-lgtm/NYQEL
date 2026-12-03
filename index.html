@@ -6,24 +6,36 @@
 <meta name="theme-color" content="#05060b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="NYQEL">
-<title>NYQEL – Le monde</title>
+<title>NYQEL – Ta vie numérique</title>
 <style>
 /* VOICE: iOS doux, version nuit : calme, feutré, un peu énigmatique
-   IDEA: un registre chiffré des habitants d'un monde caché, ouvert la nuit sur un écran en verre
-   PICTURE: la carte de Nyqel, six régions qui luisent, un point de lumière par habitant
-   COLOUR and TYPE: nuit #05060b, verre sombre, cyan #64d2ff et rose #ff6fae du système ; police système SF Pro
-   LAYOUT: carte en haut, fiche à gauche, réglages à droite ; une colonne et bouton fixe sur mobile ; coffre plein écran au démarrage */
+   IDEA: un atlas chiffré de mondes cachés qui s'ouvrent à mesure qu'on les habite
+   PICTURE: la carte du monde actif : régions qui luisent, habitants en points de lumière, liens tracés entre eux
+   COLOUR and TYPE: nuit #05060b, verre sombre, une couleur d'accent par monde ; police système SF Pro
+   LAYOUT: rangée des mondes, carte, puis fiche et réglages ; une colonne et bouton fixe sur mobile ; coffre plein écran au démarrage */
 :root{color-scheme:dark;--bg:#05060b;--card:rgba(28,28,34,.62);--solid:rgba(44,44,52,.72);--ink:#f5f5f7;--mute:#9a9aa6;
-  --line:rgba(255,255,255,.09);--fill:rgba(118,118,128,.24);--cyan:#64d2ff;--pink:#ff6fae;--blue:#0a84ff}
+  --line:rgba(255,255,255,.09);--fill:rgba(118,118,128,.24);--acc:#64d2ff;--pink:#ff6fae;--blue:#0a84ff}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-  background:radial-gradient(45% 35% at 15% 10%,rgba(100,210,255,.16),transparent 70%),radial-gradient(40% 35% at 90% 25%,rgba(255,111,174,.13),transparent 70%),radial-gradient(60% 40% at 50% 100%,rgba(10,132,255,.12),transparent 70%)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;transition:background .6s;
+  background:radial-gradient(45% 35% at 15% 10%,color-mix(in srgb,var(--acc) 18%,transparent),transparent 70%),radial-gradient(40% 35% at 90% 25%,rgba(255,111,174,.10),transparent 70%),radial-gradient(60% 40% at 50% 100%,color-mix(in srgb,var(--acc) 12%,transparent),transparent 70%)}
 .band{padding:clamp(22px,4vw,52px) max(5vw,16px);max-width:1240px;margin:0 auto}
 h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 6px;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
 h2{font-size:20px;margin:0 0 10px;font-weight:700}
-.lead{color:var(--mute);margin:0 0 22px;max-width:62ch}
+h3{font-size:15px;margin:0 0 8px;color:var(--mute);font-weight:600}
+.lead{color:var(--mute);margin:0 0 18px;max-width:62ch}
 .glass{background:var(--card);-webkit-backdrop-filter:blur(30px) saturate(1.5);backdrop-filter:blur(30px) saturate(1.5);border-radius:28px;box-shadow:0 0 0 .5px var(--line),0 24px 60px -30px rgba(0,0,0,.8)}
+.worlds{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;margin-bottom:8px}
+.wc{flex:0 0 min(260px,78%);scroll-snap-align:start;text-align:left;border:0;color:var(--ink);padding:16px 18px;border-radius:22px;background:var(--card);box-shadow:0 0 0 .5px var(--line);cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:6px;min-height:118px}
+.wc[aria-current=true]{box-shadow:0 0 0 2px var(--wa),0 12px 30px -14px var(--wa)}
+.wc b{font-size:18px;display:flex;align-items:center;gap:8px}.wc b i{width:10px;height:10px;border-radius:50%;background:var(--wa)}
+.wc small{color:var(--mute);font-size:14px}
+.wc.locked{cursor:default;opacity:.8}.wc.locked b{color:var(--mute)}
+.need{display:flex;flex-direction:column;gap:5px;margin-top:2px}
+.need span{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.need span em{font-style:normal;white-space:nowrap;min-width:9.5em}
+.need span i{flex:1;height:5px;border-radius:9px;background:var(--fill);position:relative;overflow:hidden}
+.need span i::after{content:"";position:absolute;inset:0;width:var(--w);background:var(--wa);border-radius:9px}
 .world{padding:14px;margin-bottom:22px}
 .whead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:6px 8px 10px}
 .whead h2{margin:0}
@@ -38,6 +50,8 @@ h2{font-size:20px;margin:0 0 10px;font-weight:700}
 .legend button{border:0;background:var(--fill);color:var(--ink);border-radius:999px;padding:0 14px;min-height:36px;font:500 14px -apple-system,system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;gap:8px}
 .legend button[aria-pressed=true]{background:#fff;color:#000}
 .legend i{width:10px;height:10px;border-radius:50%;flex:none}
+.lkey{display:flex;flex-wrap:wrap;gap:14px;padding:8px 6px 0;font-size:13px;color:var(--mute)}
+.lkey span{display:flex;align-items:center;gap:6px}.lkey i{width:16px;height:3px;border-radius:2px}
 .grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start}
 @media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
 .idc{position:relative;overflow:hidden}
@@ -47,7 +61,7 @@ h2{font-size:20px;margin:0 0 10px;font-weight:700}
 .sub{color:var(--mute);font-size:15px}
 .tag{position:absolute;top:16px;right:16px;background:var(--fill);color:var(--mute);font-weight:600;font-size:13px;padding:5px 12px;border-radius:999px}
 .rows{list-style:none;margin:0 14px 14px;padding:0;background:var(--solid);border-radius:18px;overflow:hidden}
-.rows.top{background:rgba(10,132,255,.16)}
+.rows.top{background:color-mix(in srgb,var(--acc) 14%,rgba(44,44,52,.72))}
 .rows li{display:grid;grid-template-columns:8.8em minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 14px 11px 16px;position:relative}
 .rows li+li::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--line)}
 .k{color:var(--mute);font-size:15px}
@@ -56,19 +70,33 @@ h2{font-size:20px;margin:0 0 10px;font-weight:700}
 .rows.top .v.m{font-size:17px;font-weight:600}
 .pvb{display:flex;align-items:center;gap:10px}.pvb b{font-weight:600;white-space:nowrap}
 .pvb i{flex:1;height:8px;border-radius:99px;background:var(--fill);position:relative;overflow:hidden;max-width:180px}
-.pvb i::after{content:"";position:absolute;inset:0;width:var(--w);border-radius:99px;background:linear-gradient(90deg,#30d158,#64d2ff)}
+.pvb i::after{content:"";position:absolute;inset:0;width:var(--w);border-radius:99px;background:linear-gradient(90deg,#30d158,var(--acc))}
 @media(max-width:520px){.rows li{grid-template-columns:minmax(0,1fr) auto}.k{grid-column:1/-1;margin-bottom:-10px;font-size:13px}}
-.pick{margin:0 14px 14px;padding:12px 16px 14px;background:var(--solid);border-radius:18px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.box{margin:0 14px 14px;padding:14px 16px;background:var(--solid);border-radius:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
 .chip{border:0;background:var(--fill);color:var(--ink);border-radius:999px;padding:0 14px;min-height:38px;cursor:pointer;font:500 15px ui-monospace,"SF Mono",Menlo,monospace;transition:transform .15s}
 .chip:active{transform:scale(.95)}
 .chip[aria-pressed=true]{background:var(--blue);color:#fff}
-.chip.more{font-family:-apple-system,system-ui,sans-serif;color:var(--cyan);background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+.chip.more{font-family:-apple-system,system-ui,sans-serif;color:var(--acc);background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+.lchip{font-family:-apple-system,system-ui,sans-serif;display:flex;align-items:center;gap:8px}
+.lchip i{width:8px;height:8px;border-radius:50%}
+.mis{font-size:16px;margin:0 0 10px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;color:var(--mute);margin-bottom:12px}
+.meta b{color:var(--ink);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btns .cp{flex:1 1 auto;min-height:44px}
+.cp.pri{background:var(--blue);color:#fff}
+.log{list-style:none;margin:12px 0 0;padding:0;font-size:14px;color:var(--mute)}
+.log li{padding:6px 0;border-top:.5px solid var(--line);display:flex;justify-content:space-between;gap:10px}
+.log .w{color:#30d158;white-space:nowrap}.log .l{color:#ff453a;white-space:nowrap}
+.linkf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px;margin-top:12px}
+@media(max-width:520px){.linkf{grid-template-columns:1fr 1fr}.linkf .cp{grid-column:1/-1}}
 .lore{margin:0 14px 16px;padding:14px 16px;border-radius:18px;background:var(--solid);color:#d6d6de;font-size:15px;font-style:italic}
-.cp{border:0;background:var(--fill);color:var(--cyan);border-radius:999px;min-width:44px;min-height:34px;padding:0 14px;cursor:pointer;font:600 15px -apple-system,system-ui,sans-serif;transition:transform .15s}
+.cp{border:0;background:var(--fill);color:var(--acc);border-radius:999px;min-width:44px;min-height:34px;padding:0 14px;cursor:pointer;font:600 15px -apple-system,system-ui,sans-serif;transition:transform .15s}
 .cp:active{transform:scale(.94)}
+.cp:disabled{opacity:.4;cursor:default}
 .cp.ok{background:var(--blue);color:#fff}
-button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid rgba(100,210,255,.6);outline-offset:2px}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 60%,transparent);outline-offset:2px}
 .panel{padding:22px}
 label{display:block;font-size:13px;color:var(--mute);margin:16px 4px 6px}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--fill);border-radius:12px;padding:2px;gap:2px}
@@ -80,226 +108,327 @@ select,input{width:100%;font:16px -apple-system,system-ui,sans-serif;padding:10p
 .go:active{transform:scale(.97)}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .acts .cp{flex:1 1 auto;min-height:44px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.stats div{background:var(--fill);border-radius:14px;padding:10px;text-align:center}
+.stats b{display:block;font-size:22px}.stats span{font-size:12px;color:var(--mute)}
 .note{font-size:13px;color:var(--mute);margin:18px 4px 0}
 textarea{width:100%;min-height:130px;margin-top:10px;font:13px/1.5 ui-monospace,Menlo,monospace;border-radius:14px;border:0;background:var(--fill);color:var(--ink);padding:12px}
 .danger{color:var(--pink)}
+.toast{position:fixed;left:50%;top:max(16px,env(safe-area-inset-top));transform:translate(-50%,-140%);z-index:60;padding:14px 20px;border-radius:20px;font-weight:600;max-width:min(92vw,460px);text-align:center;transition:transform .45s cubic-bezier(.2,.9,.3,1.2)}
+.toast.show{transform:translate(-50%,0)}
 .vault{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:rgba(5,6,11,.82);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
 .vault[hidden]{display:none}
 .vbox{width:min(420px,100%);padding:28px 24px;text-align:center}
-.vicon{width:72px;height:72px;margin:0 auto 14px;border-radius:22px;display:grid;place-items:center;background:linear-gradient(160deg,#1c2a44,#0b1220);box-shadow:0 0 40px -8px var(--cyan)}
+.vicon{width:72px;height:72px;margin:0 auto 14px;border-radius:22px;display:grid;place-items:center;background:linear-gradient(160deg,#1c2a44,#0b1220);box-shadow:0 0 40px -8px #64d2ff}
 .vbox h2{font-size:24px;margin-bottom:6px}.vbox p{color:var(--mute);font-size:15px;margin:0 0 16px}
 .vbox input{margin-top:10px;text-align:center}
 .vbox .go{margin-top:16px}
 .verr{color:var(--pink);font-size:14px;min-height:20px;margin-top:10px}
 .vlink{background:none;border:0;color:var(--mute);font:14px -apple-system,system-ui,sans-serif;margin-top:14px;cursor:pointer;min-height:40px;text-decoration:underline}
 .fab{display:none}
+.home-logo{font-size:44px;font-weight:800;letter-spacing:.18em;margin:0 0 4px;background:linear-gradient(90deg,#64d2ff,#ff6fae);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--fill);border-radius:12px;padding:2px;gap:2px;margin:6px 0 4px}
+.tabs button{border:0;background:transparent;color:var(--ink);font:500 15px -apple-system,system-ui,sans-serif;min-height:38px;border-radius:10px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:#636366;font-weight:600}
+.locked-worlds{display:flex;justify-content:center;gap:10px;margin:14px 0 4px}
+.locked-worlds span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--fill);font-size:14px;color:var(--mute)}
+.birth{max-width:560px;margin:0 auto;padding:30px 24px;text-align:center}
+.birth p{color:var(--mute)}
+.birth label{text-align:left}
+.npcinfo{font-size:14px;color:var(--mute);margin-top:8px}
+[hidden]{display:none!important}
 @media(max-width:760px){
   .band{padding:max(20px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) calc(110px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
-  h1{font-size:30px}.lead{font-size:15px;margin-bottom:16px}
+  h1{font-size:30px}.lead{font-size:15px;margin-bottom:14px}
   .glass{border-radius:24px}.world{padding:10px}
   .idc header{padding:22px 16px 14px}.av{width:80px;height:80px;font-size:34px}
-  .rows,.pick,.lore{margin-inline:10px}
+  .rows,.box,.lore{margin-inline:10px}
   .panel .go{display:none}
   .fab{display:block;position:fixed;left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:10;min-height:56px;border:0;border-radius:18px;background:var(--blue);color:#fff;font:600 17px -apple-system,system-ui,sans-serif;box-shadow:0 12px 30px -6px rgba(10,132,255,.75)}
   .fab:active{transform:scale(.97)}
 }
 @media(prefers-reduced-motion:no-preference){.idc.new{animation:pop .5s cubic-bezier(.2,.9,.3,1.2)}@keyframes pop{from{transform:scale(.97);opacity:.4}}
   .map .dot.new circle:first-child{animation:ping 1.4s ease-out}@keyframes ping{from{r:4;opacity:1}to{r:30;opacity:0}}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
 </head>
 <body>
 <div class="vault" id="vault" role="dialog" aria-modal="true" aria-labelledby="vt">
   <form class="vbox glass" id="vform" autocomplete="off">
-    <div class="vicon"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#64d2ff" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4" fill="#64d2ff"/></svg></div>
-    <h2 id="vt">Le coffre de Nyqel</h2>
-    <p id="vmsg"></p>
-    <input id="vp1" type="password" placeholder="Phrase secrète" aria-label="Phrase secrète">
-    <input id="vp2" type="password" placeholder="Confirmer la phrase secrète" aria-label="Confirmer la phrase secrète">
-    <button class="go" id="vgo" type="submit"></button>
+    <p class="home-logo" id="vt">NYQEL</p>
+    <p id="vmsg">Aucun monde n'est encore ouvert. Crée ton compte pour faire naître ton habitant : ta seconde vie numérique.</p>
+    <div class="locked-worlds" aria-hidden="true"><span>🔒</span><span>🔒</span><span>🔒</span><span>🔒</span></div>
+    <div class="tabs" role="group" aria-label="Mode"><button type="button" data-m="new" aria-pressed="true">Créer un compte</button><button type="button" data-m="log" aria-pressed="false">Se connecter</button></div>
+    <input id="vpw" type="password" placeholder="Mot de passe" aria-label="Mot de passe">
+    <input id="vpw2" type="password" placeholder="Confirmer le mot de passe" aria-label="Confirmer le mot de passe">
+    <input id="vph" type="password" placeholder="Phrase secrète" aria-label="Phrase secrète">
+    <button class="go" id="vgo" type="submit">Créer mon compte</button>
     <div class="verr" id="verr" role="alert"></div>
-    <button class="vlink" id="vreset" type="button">Phrase oubliée ? Effacer le coffre</button>
+    <p class="note" style="margin:6px 0 0">Ton compte est lié à ton mot de passe et à ta phrase secrète. Ils chiffrent tout et ne sont jamais enregistrés : si tu les perds, ton habitant est perdu.</p>
   </form>
 </div>
+<div class="toast glass" id="toast" role="status" aria-live="polite"></div>
 
 <main class="band">
-  <h1>Nyqel, le monde caché</h1>
-  <p class="lead">Chaque appel fait naître un habitant de Nyqel : un nom venu d'ailleurs, une région, une faction, des points de vie, une identité numérique, un pseudo et une adresse d'écho. Tous vivent sur la carte, chacun dans sa région, et le registre est chiffré.</p>
+  <section class="birth glass" id="birth" hidden>
+    <h1>Fais naître ton habitant</h1>
+    <p>Un seul habitant par compte. Il sera ta vie numérique : son nom, son identité numérique, son pseudo et son adresse d'écho t'appartiendront. Il naîtra à Nyqel, le premier monde.</p>
+    <label id="bglab">Genre</label>
+    <div class="seg" id="bgender" role="group" aria-labelledby="bglab"><button data-g="any" aria-pressed="true">Au hasard</button><button data-g="f" aria-pressed="false">Féminin</button><button data-g="m" aria-pressed="false">Masculin</button></div>
+    <label for="bregion">Région de naissance à Nyqel</label>
+    <select id="bregion"></select>
+    <button class="go" id="bgo">Faire naître mon habitant</button>
+    <div class="acts"><button class="cp" id="block">Se déconnecter</button></div>
+  </section>
+
+  <div id="game" hidden>
+  <h1 id="title">Nyqel, le monde caché</h1>
+  <p class="lead" id="wlead"></p>
+
+  <nav class="worlds" id="worlds" aria-label="Mondes"></nav>
 
   <section class="world glass">
-    <div class="whead"><h2>La carte</h2><span class="count" id="count"></span><button class="lockb" id="lock">Verrouiller</button></div>
-    <svg class="map" id="map" viewBox="0 0 600 360" role="img" aria-label="Carte de Nyqel et de ses habitants"></svg>
+    <div class="whead"><h2>La carte</h2><span class="count" id="count"></span><button class="lockb" id="lock">Se déconnecter</button></div>
+    <svg class="map" id="map" viewBox="0 0 600 360" role="img" aria-label="Carte du monde, de ton habitant et des autres habitants"></svg>
+    <div class="lkey" id="lkey"></div>
     <div class="legend" id="legend"></div>
   </section>
 
   <div class="grid">
     <article class="idc glass" id="card" aria-live="polite">
-      <div class="tag" id="tag">Habitant</div>
+      <div class="tag" id="tag">Ton habitant</div>
       <header><div class="av" id="av"></div><div><div class="who" id="who"></div><div class="sub" id="sub"></div></div></header>
       <ul class="rows top" id="top"></ul>
-      <div class="pick"><span class="k">Pseudos proposés</span><div class="chips" id="chips"></div></div>
+      <div class="box"><h3>Pseudos proposés</h3><div class="chips" id="chips"></div></div>
+      <div class="box" id="quest"></div>
+      <div class="box" id="links"></div>
       <ul class="rows" id="rows"></ul>
       <p class="lore" id="lore"></p>
     </article>
 
     <aside class="panel glass">
-      <h2>Réglages</h2>
-      <label id="glab">Genre</label>
-      <div class="seg" id="gender" role="group" aria-labelledby="glab"><button data-g="any" aria-pressed="true">Au hasard</button><button data-g="f" aria-pressed="false">Féminin</button><button data-g="m" aria-pressed="false">Masculin</button></div>
-      <label for="region">Région de naissance</label>
-      <select id="region"><option value="any">Au hasard</option></select>
-      <div class="two">
-        <div><label for="amin">Points de vie min.</label><input id="amin" type="number" min="100" max="999" value="100"></div>
-        <div><label for="amax">Points de vie max.</label><input id="amax" type="number" min="100" max="999" value="420"></div>
-      </div>
-      <label for="dom">Domaine d'écho (e-mail)</label>
-      <select id="dom"><option>nyqel.example</option><option>voile.example</option><option>brume.example</option></select>
-      <button class="go" id="go">Faire naître un habitant</button>
-      <div class="acts">
+      <h2>Ta progression</h2>
+      <div class="stats" id="stats"></div>
+      <h2 style="margin-top:22px">Ta fiche</h2>
+      <div class="acts" style="margin-top:0">
         <button class="cp" id="cpAll">Tout copier</button>
         <button class="cp" id="cpJson">Copier en JSON</button>
       </div>
-      <label for="n">Peupler en lot (CSV)</label>
-      <div class="two"><input id="n" type="number" min="1" max="500" value="10"><button class="cp" id="batch">Créer le CSV</button></div>
-      <textarea id="csv" readonly hidden aria-label="CSV"></textarea>
-      <button class="cp" id="cpCsv" hidden style="margin-top:8px;width:100%">Copier le CSV</button>
-      <label>Coffre chiffré</label>
-      <div class="acts" style="margin-top:0"><button class="cp" id="cpVault">Copier le registre chiffré</button><button class="cp danger" id="wipe">Vider le monde</button></div>
-      <p class="note">Le registre est chiffré dans ce navigateur (AES-GCM 256 bits, clé dérivée de ta phrase secrète par PBKDF2, 310 000 tours). La phrase n'est jamais enregistrée : si tu l'oublies, le registre est perdu. Nyqel est entièrement inventé ; les adresses d'écho utilisent le domaine réservé <b>.example</b> et ne reçoivent aucun message. Points de vie : 18 ans = 100 PV, puis proportionnel.</p>
+      <label>Compte chiffré</label>
+      <div class="acts" style="margin-top:0"><button class="cp" id="cpVault">Copier la sauvegarde chiffrée</button><button class="cp danger" id="wipe">Supprimer mon compte</button></div>
+      <p class="note">Ton compte est chiffré dans ce navigateur (AES-GCM 256 bits, clé tirée de ton mot de passe et de ta phrase secrète par PBKDF2, 310 000 tours). Rien n'est envoyé sur internet. Les adresses d'écho utilisent le domaine réservé <b>.example</b> et ne reçoivent aucun message. Points de vie : 18 ans = 100 PV, puis proportionnel.</p>
     </aside>
   </div>
+  </div>
 </main>
-<button class="fab" id="fab">Faire naître un habitant</button>
 
 <script>
 {
-const R=[
- {id:"brume",n:"Brumevale",d:"vallée de brouillard",c:"#64d2ff",x:150,y:105,r:70,sym:"☾",st:["passage des Murmures","sentier Gris","quai des Lanternes"]},
- {id:"obsi",n:"Îles d'Obsidienne",d:"archipel de verre noir",c:"#bf5af2",x:470,y:85,r:62,sym:"◆",st:["jetée Noire","escalier des Marées","anse du Reflet"]},
- {id:"cendre",n:"Hautes-Cendres",d:"plateaux volcaniques",c:"#ff9f0a",x:310,y:60,r:52,sym:"▲",st:["route des Braises","col Ardent","forge Basse"]},
- {id:"lune",n:"Vaux-Lunaires",d:"collines d'argent",c:"#ffd88a",x:300,y:205,r:68,sym:"✦",st:["allée d'Argent","cour des Phases","belvédère Pâle"]},
- {id:"ombre",n:"Marais d'Ombre",d:"eaux immobiles",c:"#30d158",x:120,y:265,r:66,sym:"❖",st:["ponton des Saules","rive Sourde","îlot Muet"]},
- {id:"verre",n:"Cité de Verre",d:"capitale suspendue",c:"#ff6fae",x:475,y:260,r:72,sym:"◎",st:["galerie des Échos","tour Prisme","place Miroir"]}];
-const FA=[["L'Ordre du Voile","garde les secrets anciens"],["Les Veilleurs","ne dorment jamais vraiment"],["Les Cartographes de Brume","dessinent ce qui n'existe pas encore"],["Les Marchands d'Écho","vendent des souvenirs"],["Les Sans-Nom","ont renoncé à leur passé"],["La Cour des Runes","écrit les lois du monde"]];
-const JOB=[["Tisseuse d'ombres","Tisseur d'ombres"],["Gardienne des Portes","Gardien des Portes"],["Liseuse d'étoiles","Liseur d'étoiles"],["Forgeronne de runes","Forgeron de runes"],["Messagère du Vide","Messager du Vide"],["Alchimiste","Alchimiste"],["Chasseuse d'échos","Chasseur d'échos"],["Archiviste","Archiviste"],["Passeuse de brume","Passeur de brume"],["Horlogère du temps","Horloger du temps"]];
-const SA=["Ka","Ve","Ly","Or","Ze","Mi","Thal","Nyx","Ae","Sol","Ish","Ro","Va","El","Qi","Dra"],SB=["ra","li","no","ve","sha","ri","mo","ze","ka","lu","the",""];
-const SF=["ae","ia","ine","ela","ys","ara"],SM=["os","an","ir","eth","ul","ar"];
-const LA=["Ombre","Cendre","Brume","Lune","Verre","Écho","Rune","Givre","Nuit","Aube"],LB=["vive","fer","lame","pâle","noire","claire","morte","d'argent","sans-fin"];
+const POS=[[150,105,70],[470,85,62],[310,60,52],[300,205,68],[120,265,66],[475,260,72]];
+const W={
+ nyqel:{n:"Nyqel",t:"le monde caché",acc:"#64d2ff",dom:"nyqel.example",
+  lead:"Un monde de brume et de lanternes, où chacun garde un secret.",
+  R:[["Brumevale","vallée de brouillard","#64d2ff","☾",["passage des Murmures","sentier Gris","quai des Lanternes"]],["Îles d'Obsidienne","archipel de verre noir","#bf5af2","◆",["jetée Noire","escalier des Marées","anse du Reflet"]],["Hautes-Cendres","plateaux volcaniques","#ff9f0a","▲",["route des Braises","col Ardent","forge Basse"]],["Vaux-Lunaires","collines d'argent","#ffd88a","✦",["allée d'Argent","cour des Phases","belvédère Pâle"]],["Marais d'Ombre","eaux immobiles","#30d158","❖",["ponton des Saules","rive Sourde","îlot Muet"]],["Cité de Verre","capitale suspendue","#ff6fae","◎",["galerie des Échos","tour Prisme","place Miroir"]]],
+  FA:[["L'Ordre du Voile","garde les secrets anciens"],["Les Veilleurs","ne dorment jamais vraiment"],["Les Cartographes de Brume","dessinent ce qui n'existe pas encore"],["Les Marchands d'Écho","vendent des souvenirs"],["Les Sans-Nom","ont renoncé à leur passé"],["La Cour des Runes","écrit les lois du monde"]],
+  JOB:[["Tisseuse d'ombres","Tisseur d'ombres"],["Gardienne des Portes","Gardien des Portes"],["Liseuse d'étoiles","Liseur d'étoiles"],["Forgeronne de runes","Forgeron de runes"],["Messagère du Vide","Messager du Vide"],["Alchimiste","Alchimiste"],["Chasseuse d'échos","Chasseur d'échos"],["Passeuse de brume","Passeur de brume"]],
+  SA:["Ka","Ve","Ly","Or","Ze","Mi","Thal","Nyx","Ae","Sol","Ish","Ro"],SB:["ra","li","no","ve","sha","ri","mo","lu",""],SF:["ae","ia","ine","ela","ys"],SM:["os","an","ir","eth","ul"],
+  LA:["Ombre","Cendre","Brume","Lune","Verre","Écho","Rune","Nuit"],LB:["vive","pâle","noire","claire","d'argent","sans-fin"],
+  MOT:["porte une cicatrice qui brille les nuits sans lune","connaît le nom véritable d'une étoile","a traversé la brume sans se perdre","garde une clé dont personne ne connaît la porte","n'a jamais vu son propre reflet","a échangé un souvenir contre une boussole"],
+  Q:["Retrouver une lanterne éteinte au fond de {r}","Escorter un messager de {f} jusqu'à {r}","Déchiffrer une rune interdite gravée à {r}","Traverser la brume de {r} sans boussole","Voler un souvenir aux Marchands d'Écho"]},
+ ozhaira:{n:"Ozhaïra",t:"les sables de sel",acc:"#ff9f0a",dom:"ozhaira.example",
+  lead:"Un désert blanc où le vent chante et où l'eau vaut plus que l'or.",
+  R:[["Mer de Sel","plaine aveuglante","#f5f5f7","◇",["piste Blanche","cristallerie Haute","halte des Mirages"]],["Cité de Cuivre","ville aux dômes rouges","#ff9f0a","☼",["souk des Lames","rue des Chaudronniers","dôme du Conseil"]],["Dunes Chantantes","sables qui murmurent","#ffd60a","∿",["crête des Voix","creux du Silence","campement Doré"]],["Oasis Voilée","jardin caché","#30d158","❀",["bassin des Palmes","jardin Clos","source Secrète"]],["Canyons Rouges","gorges profondes","#ff453a","⌇",["faille Ardente","pont de Corde","grotte des Peintures"]],["Tour du Vent","phare du désert","#64d2ff","⟁",["escalier des Vents","terrasse Haute","chambre des Girouettes"]]],
+  FA:[["Les Caravaniers du Sel","connaissent chaque piste du désert"],["Les Gardiens du Puits","protègent la dernière eau pure"],["Les Lames de Cuivre","vendent leur loyauté au plus offrant"],["Les Chanteurs de Dunes","comprennent la langue du vent"]],
+  JOB:[["Cartographe des sables","Cartographe des sables"],["Porteuse d'eau","Porteur d'eau"],["Dresseuse de scarabées","Dresseur de scarabées"],["Souffleuse de verre","Souffleur de verre"],["Liseuse de vents","Liseur de vents"],["Marchande d'épices","Marchand d'épices"]],
+  SA:["Az","Sha","Kha","Ri","Za","Mer","Nah","Yas","Tar","Ib"],SB:["ra","mi","ze","ka","li",""],SF:["ia","ah","ira","ene"],SM:["im","ad","ar","oun"],
+  LA:["Sable","Sel","Cuivre","Mirage","Soleil","Vent"],LB:["ardent","blanc","rouge","d'or","errant"],
+  MOT:["a bu à la source que personne ne retrouve","porte une boussole qui pointe vers le passé","a survécu à sept tempêtes de sel","parle aux scorpions la nuit","garde une carte tatouée dans le dos"],
+  Q:["Guider une caravane à travers {r}","Retrouver un puits disparu près de {r}","Négocier une trêve avec {f}","Capter le chant des dunes à {r}","Livrer une jarre d'eau pure sans en perdre une goutte"]},
+ thyrnelis:{n:"Thyrnelis",t:"les abysses",acc:"#40c8e0",dom:"thyrnelis.example",
+  lead:"Un monde englouti, éclairé seulement par ce qui vit dans le noir.",
+  R:[["Récif Lumineux","coraux qui brillent","#40c8e0","✺",["arche de Corail","jardin Phosphore","grotte Bleue"]],["Fosse Noire","gouffre sans fond","#5e5ce6","●",["bord du Vide","corniche Froide","puits des Murmures"]],["Cité Engloutie","ville sous la mer","#bf5af2","⌂",["avenue des Statues","dôme Brisé","marché des Bulles"]],["Forêt de Kelp","algues géantes","#30d158","≋",["clairière Verte","tunnel des Algues","nid des Hippocampes"]],["Courant Froid","fleuve sous-marin","#64d2ff","➶",["passe Rapide","remous Gris","gué des Méduses"]],["Phare Perdu","dernière lumière","#ffd60a","✧",["escalier Noyé","salle de la Lentille","balcon des Vagues"]]],
+  FA:[["Les Plongeurs du Silence","ne parlent qu'en signes"],["Les Gardiens du Phare","entretiennent la dernière lumière"],["Le Chœur des Profondeurs","chante pour apaiser les géants"],["Les Pilleurs d'épaves","revendent ce que la mer a pris"]],
+  JOB:[["Chanteuse de baleines","Chanteur de baleines"],["Plongeuse d'abysse","Plongeur d'abysse"],["Tisseuse d'algues","Tisseur d'algues"],["Gardienne de phare","Gardien de phare"],["Pêcheuse de perles","Pêcheur de perles"],["Cartographe des courants","Cartographe des courants"]],
+  SA:["Ma","Ne","Coral","Ys","Thé","Lo","Mer","Ael","Oc"],SB:["ri","lu","na","va",""],SF:["ine","is","ée","ane"],SM:["os","ion","ar","ée"],
+  LA:["Perle","Abysse","Marée","Écume","Corail","Nacre"],LB:["bleue","profonde","noire","claire","d'ambre"],
+  MOT:["a vu l'œil du léviathan s'ouvrir","peut retenir son souffle une nuit entière","garde une perle qui chante","est revenu de la Fosse Noire","comprend le langage des méduses"]
+  ,Q:["Rallumer une lanterne de corail à {r}","Explorer une épave près de {r}","Apaiser un géant des profondeurs pour {f}","Remonter un coffre scellé de {r}","Suivre un banc de poissons lumineux jusqu'à {r}"]},
+ quorvael:{n:"Quorvael",t:"la forêt de givre",acc:"#a2e8ff",dom:"quorvael.example",
+  lead:"Une forêt figée sous les aurores, où les loups gardent les anciens noms.",
+  R:[["Bois Gelé","arbres de cristal","#a2e8ff","❄",["sentier Blanc","chêne Figé","clairière Muette"]],["Lac Miroir","glace parfaite","#64d2ff","◯",["rive Glacée","île du Reflet","ponton de Givre"]],["Cime Blanche","montagne sacrée","#f5f5f7","⛰",["col du Silence","refuge Haut","sommet des Vents"]],["Clairière des Loups","territoire de la meute","#ff9f0a","☽",["cercle de Pierres","tanière Ancienne","piste des Hurlements"]],["Grottes Bleues","glace éternelle","#5e5ce6","⬡",["galerie Azur","salle des Échos","lac Souterrain"]],["Village des Runes","dernier foyer","#30d158","ᚱ",["place du Feu","maison des Contes","forge des Étoiles"]]],
+  FA:[["La Meute du Nord","suit les loups depuis toujours"],["Les Druides du Gel","parlent aux arbres endormis"],["Les Forgerons d'Étoiles","forgent le métal tombé du ciel"],["Les Veilleurs des Aurores","lisent l'avenir dans le ciel"]],
+  JOB:[["Chasseuse d'aurores","Chasseur d'aurores"],["Druidesse du gel","Druide du gel"],["Forgeronne d'étoiles","Forgeron d'étoiles"],["Conteuse de runes","Conteur de runes"],["Dresseuse de loups","Dresseur de loups"],["Gardienne du lac","Gardien du lac"]],
+  SA:["Sig","Run","Eir","Bjo","Hal","Ast","Vin","Fre","Ul"],SB:["ri","va","dis","",""],SF:["a","hild","dis","rún"],SM:["ar","ulf","mund","grim"],
+  LA:["Givre","Aurore","Loup","Frimas","Étoile","Hiver"],LB:["blanc","d'argent","éternel","bleu","sauvage"],
+  MOT:["a été élevé par la meute","porte une étoile tombée autour du cou","a dormi cent hivers sous la glace","entend les arbres rêver","connaît la rune qui arrête le temps"],
+  Q:["Suivre une aurore jusqu'à {r}","Rapporter un éclat d'étoile tombé à {r}","Gagner la confiance de {f}","Briser la glace du lac sans réveiller ce qui dort","Retrouver un louveteau perdu près de {r}"]}};
+const ORDER=["nyqel","ozhaira","thyrnelis","quorvael"];
+const NEED={ozhaira:{qw:3},thyrnelis:{qw:8,l:3},quorvael:{qw:15,l:6,pv:500}};
+const NLAB={qw:"missions réussies",l:"liens tissés",pv:"points de vie"};
+const DIFF=[["Facile",.78,15,10],["Moyenne",.58,35,20],["Périlleuse",.38,70,40]];
+const LT={allie:["Allié","#30d158"],rival:["Rival","#ff453a"],famille:["Famille","#ffd60a"],mentor:["Mentor","#bf5af2"]};
 const ADJ=["Muet","Pale","Furtif","Lunaire","Spectral","Vif","Brumeux","Sombre","Calme","Obscur"],NOUN=["Corbeau","Lynx","Hibou","Renard","Phalene","Spectre","Orque","Comete","Nova","Echo"];
-const MOT=["porte une cicatrice qui brille les nuits sans lune","connaît le nom véritable d'une étoile","a traversé la brume sans se perdre","garde une clé dont personne ne connaît la porte","entend parfois des voix sous l'eau","n'a jamais vu son propre reflet","a échangé un souvenir contre une boussole","fut le dernier témoin de la Grande Éclipse"];
-const IDC="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",KEY="nyqel-vault";
+const IDC="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",KEY="nyqel-comptes";
 const $=id=>document.getElementById(id);
 const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
+const rnd01=()=>rnd(1e6)/1e6;
 const pick=a=>a[rnd(a.length)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const asc=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]/g,"");
 const cap=w=>w[0].toUpperCase()+w.slice(1);
-let cur=null,reg=[],gsel="any",filt=null,ckey=null,salt=null;
+const REGIONS=w=>w.R.map((r,i)=>({id:"r"+i,n:r[0],d:r[1],c:r[2],sym:r[3],st:r[4],x:POS[i][0],y:POS[i][1],r:POS[i][2]}));
+let S=null,ckey=null,acc=null,mode="new",bgen="any",sel=null;
+const blank=()=>({hab:null,cur:"nyqel",w:{},stats:{q:0,qw:0,l:0},unl:["nyqel"]});
+const WD=()=>W[S.cur];
+const WS=(id=S.cur)=>S.w[id]||(S.w[id]={npc:[],links:[]});
 
-/* ---- Chiffrement : PBKDF2 (SHA-256) -> AES-GCM 256 ---- */
-const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u)));
+/* ---------- Comptes chiffrés ---------- */
+const b64=u=>{let s="";const b=new Uint8Array(u);for(let i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const store={get(){try{return localStorage.getItem(KEY)}catch(e){return null}},set(v){try{localStorage.setItem(KEY,v)}catch(e){}},del(){try{localStorage.removeItem(KEY)}catch(e){}}};
-async function derive(pass,s){const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pass),"PBKDF2",false,["deriveKey"]);
-  return crypto.subtle.deriveKey({name:"PBKDF2",salt:s,iterations:310000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
-async function seal(){if(!ckey)return;const iv=crypto.getRandomValues(new Uint8Array(12));
-  const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},ckey,new TextEncoder().encode(JSON.stringify(reg.slice(0,300))));
-  store.set(JSON.stringify({v:1,salt:b64(salt),iv:b64(iv),ct:b64(ct)}))}
-async function openVault(pass){const box=JSON.parse(store.get());salt=unb64(box.salt);const k=await derive(pass,salt);
-  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(box.iv)},k,unb64(box.ct));ckey=k;const r=JSON.parse(new TextDecoder().decode(pt));reg=Array.isArray(r)?r:[]}
-async function newVault(pass){salt=crypto.getRandomValues(new Uint8Array(16));ckey=await derive(pass,salt);reg=[];await seal()}
+const hex=u=>[...new Uint8Array(u)].map(b=>b.toString(16).padStart(2,"0")).join("");
+const all=()=>{try{const o=JSON.parse(localStorage.getItem(KEY)||"{}");return o&&typeof o==="object"?o:{}}catch(e){return{}}};
+const putAll=o=>{try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}};
+async function derive(pw,ph){
+  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw+"␟"+ph.trim()),"PBKDF2",false,["deriveBits"]);
+  const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:new TextEncoder().encode("nyqel-compte-v3"),iterations:310000,hash:"SHA-256"},base,512);
+  const id=hex(bits.slice(0,16)),key=await crypto.subtle.importKey("raw",bits.slice(32),{name:"AES-GCM"},false,["encrypt","decrypt"]);return{id,key}}
+async function seal(){if(!ckey||!acc)return;const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},ckey,new TextEncoder().encode(JSON.stringify(S)));
+  const o=all();o[acc]=JSON.stringify({v:3,iv:b64(iv),ct:b64(ct)});putAll(o)}
+function setMode(m){mode=m;for(const b of document.querySelectorAll(".tabs button"))b.setAttribute("aria-pressed",b.dataset.m===m);
+  $("vpw2").hidden=m!=="new";$("vgo").textContent=m==="new"?"Créer mon compte":"Se connecter";$("verr").textContent=""}
+document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-m]");if(b)setMode(b.dataset.m)});
+function home(){$("vault").hidden=false;$("game").hidden=true;$("birth").hidden=true;$("fab")&&($("fab").hidden=true);
+  ["vpw","vpw2","vph"].forEach(i=>$(i).value="");setMode(Object.keys(all()).length?"log":"new");setTimeout(()=>$("vpw").focus(),50)}
+$("vform").addEventListener("submit",async e=>{e.preventDefault();const pw=$("vpw").value,ph=$("vph").value;$("verr").textContent="";
+  if(!(window.crypto&&crypto.subtle)){$("verr").textContent="Le chiffrement demande une page en https.";return}
+  if(mode==="new"){if(pw.length<8){$("verr").textContent="Mot de passe : 8 caractères minimum.";return}if(pw!==$("vpw2").value){$("verr").textContent="Les deux mots de passe ne correspondent pas.";return}
+    if(ph.trim().length<12){$("verr").textContent="Phrase secrète : 12 caractères minimum (plusieurs mots, c'est mieux).";return}}
+  else if(!pw||!ph.trim()){$("verr").textContent="Entre ton mot de passe et ta phrase secrète.";return}
+  $("vgo").disabled=true;const lab=$("vgo").textContent;$("vgo").textContent="Calcul de la clé…";
+  try{const {id,key}=await derive(pw,ph),box=all()[id];
+    if(mode==="new"){if(box){$("verr").textContent="Ce compte existe déjà : utilise « Se connecter ».";throw 0}acc=id;ckey=key;S=blank();await seal()}
+    else{if(!box){$("verr").textContent="Aucun compte avec ce mot de passe et cette phrase secrète.";throw 0}
+      const b=JSON.parse(box),pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(b.iv)},key,unb64(b.ct));acc=id;ckey=key;S=Object.assign(blank(),JSON.parse(new TextDecoder().decode(pt)))}
+    $("vault").hidden=true;enter()}
+  catch(err){if(!$("verr").textContent)$("verr").textContent="Impossible d'ouvrir ce compte."}
+  $("vgo").disabled=false;$("vgo").textContent=lab});
+function logout(){ckey=null;acc=null;S=null;sel=null;["top","rows","chips","map","legend","worlds","quest","links","stats","lkey"].forEach(i=>$(i).innerHTML="");home()}
 
-function showVault(){const exists=!!store.get();$("vault").hidden=false;$("verr").textContent="";$("vp1").value="";$("vp2").value="";
-  $("vp2").hidden=exists;$("vreset").hidden=!exists;
-  $("vmsg").textContent=exists?"Entre ta phrase secrète pour déchiffrer le registre des habitants.":"Choisis une phrase secrète (8 caractères ou plus). Elle chiffre tout le registre et n'est jamais enregistrée.";
-  $("vgo").textContent=exists?"Déverrouiller":"Créer le coffre";setTimeout(()=>$("vp1").focus(),50)}
-$("vform").addEventListener("submit",async e=>{e.preventDefault();const p=$("vp1").value,exists=!!store.get();$("verr").textContent="";
-  if(!crypto.subtle){$("verr").textContent="Ce navigateur ne permet pas le chiffrement ici (une page en https est nécessaire).";return}
-  if(!exists){if(p.length<8){$("verr").textContent="8 caractères minimum.";return}if(p!==$("vp2").value){$("verr").textContent="Les deux phrases ne correspondent pas.";return}}
-  $("vgo").disabled=true;$("vgo").textContent="Calcul de la clé…";
-  try{if(exists)await openVault(p);else await newVault(p);$("vault").hidden=true;start()}
-  catch(err){$("verr").textContent=exists?"Phrase secrète incorrecte.":"Impossible de créer le coffre.";$("vgo").textContent=exists?"Déverrouiller":"Créer le coffre"}
-  $("vgo").disabled=false});
-let rArm=false;$("vreset").addEventListener("click",e=>{if(!rArm){rArm=true;e.currentTarget.textContent="Toucher encore : tout sera effacé";setTimeout(()=>{rArm=false;$("vreset").textContent="Phrase oubliée ? Effacer le coffre"},3500);return}
-  rArm=false;store.del();showVault()});
-function lock(){ckey=null;salt=null;reg=[];cur=null;["top","rows","chips","map","legend"].forEach(i=>$(i).innerHTML="");["who","sub","lore","count"].forEach(i=>$(i).textContent="");$("csv").value="";$("csv").hidden=true;$("cpCsv").hidden=true;showVault()}
-
-/* ---- Habitants ---- */
+/* ---------- Naissance ---------- */
 function idnum(){let s="NYQ";for(let i=0;i<8;i++){if(i%4===0)s+="-";s+=IDC[rnd(IDC.length)]}return s}
 function sceau(){const cs="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!?#%&*+-";let p="";for(let i=0;i<14;i++)p+=cs[rnd(cs.length)];return p}
-function suggest(first,lastn){const f=asc(first),l=asc(lastn),out=new Set();
-  const mk=[()=>pick(NOUN)+pick(ADJ)+rnd(100),()=>f+pick(NOUN)+rnd(10),()=>pick(ADJ)+"_"+f.slice(0,4)+rnd(1000),()=>f.slice(0,3)+l.slice(0,4)+rnd(100),()=>asc(pick(LA))+"."+pick(ADJ),()=>"x"+f+"x"+rnd(100)];
+function suggest(first,lastn,w){const f=asc(first),l=asc(lastn),out=new Set();
+  const mk=[()=>pick(NOUN)+pick(ADJ)+rnd(100),()=>f+pick(NOUN)+rnd(10),()=>pick(ADJ)+"_"+f.slice(0,4)+rnd(1000),()=>f.slice(0,3)+l.slice(0,4)+rnd(100),()=>asc(pick(w.LA))+"."+pick(ADJ),()=>"x"+f+"x"+rnd(100)];
   while(out.size<4)out.add(pick(mk)());return[...out]}
-const mail=p=>p.toLowerCase().replace(/[^a-z0-9._]/g,"")+"@"+$("dom").value;
-function make(){
-  let g=gsel;if(g==="any")g=rnd(2)?"f":"m";
-  let a=Math.max(100,Math.min(999,+$("amin").value||100)),b=Math.max(100,Math.min(999,+$("amax").value||420));if(a>b)[a,b]=[b,a];
-  const rv=$("region").value,r=rv==="any"?pick(R):R.find(x=>x.id===rv);
-  const first=cap((pick(SA)+pick(SB)+pick(g==="f"?SF:SM)).toLowerCase());
-  const last=pick(LA)+(rnd(2)?pick(LB):"-"+pick(LB));
-  const fa=pick(FA),ps=suggest(first,last),ang=rnd(360)*Math.PI/180,dist=Math.sqrt(rnd(1000)/1000)*r.r*.72;
-  return{idnum:idnum(),pseudos:ps,pseudo:ps[0],email:mail(ps[0]),prenom:first,nom:last,genre:g==="f"?"Féminin":"Masculin",
-    pv:a+rnd(b-a+1),region:r.n,rid:r.id,adresse:`${1+rnd(99)} ${pick(r.st)}, ${r.n}`,faction:fa[0],devise:fa[1],
-    metier:pick(JOB)[g==="f"?0:1],sceau:sceau(),secret:pick(MOT),x:Math.round(r.x+Math.cos(ang)*dist),y:Math.round(r.y+Math.sin(ang)*dist)}
-}
+const mail=p=>p.toLowerCase().replace(/[^a-z0-9._]/g,"")+"@"+W.nyqel.dom;
+function place(w,rid){const RG=REGIONS(w),r=RG.find(x=>x.id===rid)||pick(RG),ang=rnd(360)*Math.PI/180,dist=Math.sqrt(rnd01())*r.r*.72;
+  return{rid:r.id,region:r.n,adresse:`${1+rnd(99)} ${pick(r.st)}, ${r.n}`,x:Math.round(r.x+Math.cos(ang)*dist),y:Math.round(r.y+Math.sin(ang)*dist)}}
+function person(w,g,rid){if(g==="any")g=rnd(2)?"f":"m";
+  const first=cap((pick(w.SA)+pick(w.SB)+pick(g==="f"?w.SF:w.SM)).toLowerCase()),lb=pick(w.LB),last=pick(w.LA)+(lb.startsWith("d'")?" "+lb:rnd(2)?lb:"-"+lb),fa=pick(w.FA);
+  return{id:idnum(),prenom:first,nom:last,genre:g==="f"?"Féminin":"Masculin",pv:100+rnd(261),faction:fa[0],devise:fa[1],metier:pick(w.JOB)[g==="f"?0:1],secret:pick(w.MOT),...place(w,rid)}}
+function birth(){const w=W.nyqel,p=person(w,bgen,$("bregion").value),ps=suggest(p.prenom,p.nom,w);
+  S.hab={...p,idnum:p.id,pseudos:ps,pseudo:ps[0],email:mail(ps[0]),sceau:sceau(),log:[],mission:null,ne:new Date().toLocaleDateString("fr-FR"),monde:"nyqel"};
+  S.cur="nyqel";ensureNpc("nyqel");seal();toast(`${p.prenom} est né·e à Nyqel`);enter()}
+function ensureNpc(id){const ws=WS(id);if(!ws.npc.length)for(let i=0;i<10;i++)ws.npc.push(person(W[id],"any"));return ws}
+
+/* ---------- Déblocage, missions, liens ---------- */
+const stat=k=>k==="pv"?S.hab.pv:S.stats[k];
+function prog(id){const n=NEED[id];if(!n)return[];return Object.keys(n).map(k=>({k,have:Math.min(stat(k),n[k]),need:n[k]}))}
+function checkUnlock(){for(const id of ORDER){if(S.unl.includes(id))continue;if(prog(id).every(x=>x.have>=x.need)){S.unl.push(id);toast(`Nouveau monde ouvert : ${W[id].n}. Tu peux y voyager.`)}}}
+let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),3800)}
+const npcById=id=>WS().npc.find(n=>n.id===id);
+const myLinks=()=>WS().links.map(l=>({t:l.t,o:npcById(l.b)})).filter(x=>x.o);
+function chance(m){const ls=myLinks(),al=ls.filter(x=>x.t==="allie"||x.t==="mentor").length,rv=ls.filter(x=>x.t==="rival").length;
+  return Math.max(.05,Math.min(.95,DIFF[m.d][1]+(S.hab.pv-200)/1500+al*.05-rv*.05))}
+function newMission(){const w=WD();S.hab.mission={txt:pick(w.Q).replace("{r}",pick(REGIONS(w)).n).replace("{f}",pick(w.FA)[0]),d:rnd(3),w:S.cur}}
+function attempt(){const h=S.hab,m=h.mission;if(!m||h.pv<=0)return;const ok=rnd01()<chance(m),delta=ok?DIFF[m.d][2]:-DIFF[m.d][3];
+  h.pv=Math.max(0,h.pv+delta);h.log.unshift({txt:m.txt,ok,delta,w:WD().n});h.log=h.log.slice(0,6);h.mission=null;
+  S.stats.q++;if(ok)S.stats.qw++;toast(ok?`Mission réussie : +${delta} PV`:`Mission échouée : ${delta} PV`);checkUnlock();seal();render()}
+function travel(id){if(!S.unl.includes(id)||id===S.cur)return;S.cur=id;ensureNpc(id);Object.assign(S.hab,place(W[id]));S.hab.monde=id;S.hab.mission=null;sel=null;
+  toast(`${S.hab.prenom} voyage jusqu'à ${W[id].n}`);seal();render(true)}
+
+/* ---------- Affichage ---------- */
 const TOP=[["idnum","Identité numérique",1],["pseudo","Pseudo",1],["email","Adresse d'écho",1]];
-const FIELDS=[["prenom","Prénom"],["nom","Nom"],["genre","Genre"],["pv","Points de vie"],["region","Région"],["adresse","Demeure"],["faction","Faction"],["metier","Vocation"],["sceau","Sceau secret",1]];
+const FIELDS=[["prenom","Prénom"],["nom","Nom"],["genre","Genre"],["pv","Points de vie"],["region","Région"],["adresse","Demeure"],["faction","Faction"],["metier","Vocation"],["ne","Né·e le"],["sceau","Sceau secret",1]];
 const pvBar=v=>`<span class="pvb"><b>${v} PV</b><i style="--w:${Math.min(100,v/10)}%"></i></span>`;
 const row=p=>([k,l,m])=>`<li><span class="k">${l}</span><span class="v${m?" m":""}">${k==="pv"?pvBar(+p.pv):esc(p[k])}</span><button class="cp" data-k="${k}" aria-label="Copier ${l}">Copier</button></li>`;
 async function copy(text,btn){try{await navigator.clipboard.writeText(text);const t=btn.textContent;btn.textContent="Copié";btn.classList.add("ok");setTimeout(()=>{btn.textContent=t;btn.classList.remove("ok")},1200)}catch(e){btn.textContent="Copie refusée"}}
-function render(p,anim){
-  cur=p;const r=R.find(x=>x.id===p.rid)||R[0];
+function enter(){if(!S.hab){$("game").hidden=true;$("birth").hidden=false;
+    $("bregion").innerHTML=`<option value="any">Au hasard</option>`+REGIONS(W.nyqel).map(r=>`<option value="${r.id}">${esc(r.n)} (${esc(r.d)})</option>`).join("");return}
+  $("birth").hidden=true;$("game").hidden=false;ensureNpc(S.cur);render()}
+function render(anim){
+  const h=S.hab,w=WD(),RG=REGIONS(w),r=RG.find(x=>x.id===h.rid)||RG[0];
+  document.documentElement.style.setProperty("--acc",w.acc);
+  $("title").textContent=`${w.n}, ${w.t}`;$("wlead").textContent=w.lead+" Réussis des missions et tisse des liens avec ses habitants pour ouvrir de nouveaux mondes.";
+  $("worlds").innerHTML=ORDER.map(id=>{const x=W[id],open=S.unl.includes(id),here=id===S.cur;
+    if(open)return`<button class="wc" data-w="${id}" aria-current="${here}" style="--wa:${x.acc}"><b><i></i>${esc(x.n)}</b><small>${esc(x.t)}</small><small>${here?`${esc(h.prenom)} est ici`:"Toucher pour voyager"}</small></button>`;
+    return`<div class="wc locked" style="--wa:${x.acc}"><b>🔒 ${esc(x.n)}</b><small>${esc(x.t)} · encore scellé</small><div class="need">${prog(id).map(q=>`<span><em>${q.have}/${q.need} ${NLAB[q.k]}</em><i style="--w:${q.have/q.need*100}%"></i></span>`).join("")}</div></div>`}).join("");
+  $("stats").innerHTML=[[S.stats.qw,"Missions réussies"],[S.stats.l,"Liens tissés"],[S.unl.length+"/4","Mondes ouverts"]].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join("");
   const av=$("av");av.textContent=r.sym;av.style.background=`radial-gradient(circle at 35% 30%,${r.c},#1c1c22 80%)`;av.style.setProperty("--glow",r.c);
-  $("who").textContent=`${p.prenom} ${p.nom}`;$("sub").textContent=`${p.pv} PV · ${p.metier} · ${p.region}`;
-  $("tag").textContent=`Habitant n° ${reg.length-reg.indexOf(p)}`;
-  $("top").innerHTML=TOP.map(row(p)).join("");
-  $("chips").innerHTML=p.pseudos.map(x=>`<button class="chip" aria-pressed="${x===p.pseudo}" data-p="${esc(x)}">${esc(x)}</button>`).join("")+`<button class="chip more" id="more">Autres pseudos</button>`;
-  $("rows").innerHTML=FIELDS.map(row(p)).join("");
-  $("lore").textContent=`Membre de ${p.faction}, qui ${p.devise}. On dit que ${p.prenom} ${p.secret}.`;
+  $("who").textContent=`${h.prenom} ${h.nom}`;$("sub").textContent=`${h.pv} PV · ${h.metier} · ${h.region}${h.pv<=0?" · épuisé·e":""}`;
+  $("tag").textContent=`Ta vie numérique`;
+  $("top").innerHTML=TOP.map(row(h)).join("");
+  $("chips").innerHTML=h.pseudos.map(x=>`<button class="chip" aria-pressed="${x===h.pseudo}" data-p="${esc(x)}">${esc(x)}</button>`).join("")+`<button class="chip more" id="more">Autres pseudos</button>`;
+  let q=`<h3>Mission à ${esc(w.n)}</h3>`;
+  if(h.pv<=0)q+=`<p class="mis">${esc(h.prenom)} est épuisé·e : plus aucun point de vie pour partir en mission.</p>`;
+  else if(h.mission&&h.mission.w===S.cur){const m=h.mission,c=Math.round(chance(m)*100);
+    q+=`<p class="mis">${esc(m.txt)}</p><div class="meta"><span>Difficulté <b>${DIFF[m.d][0]}</b></span><span>Chances <b>${c} %</b></span><span>Gain <b>+${DIFF[m.d][2]} PV</b></span><span>Risque <b>−${DIFF[m.d][3]} PV</b></span></div>
+    <div class="btns"><button class="cp pri" id="qgo">Tenter la mission</button><button class="cp" id="qnew">Autre mission</button></div>`}
+  else q+=`<p class="mis" style="color:var(--mute)">Aucune mission en cours. Tes alliés et mentors augmentent tes chances, tes rivaux les baissent.</p><div class="btns"><button class="cp pri" id="qnew">Proposer une mission</button></div>`;
+  if(h.log.length)q+=`<ul class="log">${h.log.map(l=>`<li><span>${esc(l.txt)}</span><span class="${l.ok?"w":"l"}">${l.ok?"Réussie +":"Échouée "}${l.delta} PV</span></li>`).join("")}</ul>`;
+  $("quest").innerHTML=q;
+  const ls=myLinks(),free=WS().npc.filter(n=>!ls.some(x=>x.o===n));
+  let L=`<h3>Liens à ${esc(w.n)}</h3>`;
+  L+=ls.length?`<div class="chips">${ls.map(x=>`<button class="chip lchip" data-n="${esc(x.o.id)}"><i style="background:${LT[x.t][1]}"></i>${LT[x.t][0]} · ${esc(x.o.prenom)}</button>`).join("")}</div>`:`<p class="mis" style="color:var(--mute)">Aucun lien ici pour l'instant. Touche un habitant sur la carte pour le découvrir.</p>`;
+  if(free.length)L+=`<div class="linkf"><select id="lt" aria-label="Type de lien">${Object.entries(LT).map(([k,[l]])=>`<option value="${k}">${l}</option>`).join("")}</select><select id="lo" aria-label="Habitant à lier">${free.map(o=>`<option value="${esc(o.id)}"${sel===o.id?" selected":""}>${esc(o.prenom+" "+o.nom)}</option>`).join("")}</select><button class="cp pri" id="lgo">Lier</button></div>`;
+  const sn=sel&&npcById(sel);if(sn)L+=`<p class="npcinfo">${esc(sn.prenom+" "+sn.nom)} · ${esc(sn.metier)} · ${esc(sn.faction)} · ${sn.pv} PV · ${esc(sn.region)}</p>`;
+  $("links").innerHTML=L;
+  $("rows").innerHTML=FIELDS.map(row(h)).join("");
+  $("lore").textContent=`Membre de ${h.faction}, qui ${h.devise}. On dit que ${h.prenom} ${h.secret}.`;
   const c=$("card");if(anim){c.classList.remove("new");void c.offsetWidth;c.classList.add("new")}
-  drawMap();
+  drawMap(anim);
 }
 function drawMap(fresh){
-  const counts={};reg.forEach(p=>counts[p.rid]=(counts[p.rid]||0)+1);
-  let h=`<defs>${R.map(r=>`<radialGradient id="g-${r.id}"><stop offset="0" stop-color="${r.c}" stop-opacity=".45"/><stop offset=".7" stop-color="${r.c}" stop-opacity=".12"/><stop offset="1" stop-color="${r.c}" stop-opacity="0"/></radialGradient>`).join("")}</defs>`;
-  for(let i=0;i<60;i++)h+=`<circle cx="${(i*137)%600}" cy="${(i*89)%360}" r="${i%7?0.7:1.3}" fill="#fff" opacity="${0.15+(i%5)/12}"/>`;
-  h+=R.map(r=>`<g class="rg${filt&&filt!==r.id?" dim":""}" data-r="${r.id}"><circle cx="${r.x}" cy="${r.y}" r="${r.r*1.25}" fill="url(#g-${r.id})"/><circle cx="${r.x}" cy="${r.y}" r="${r.r*.78}" fill="none" stroke="${r.c}" stroke-opacity=".35" stroke-dasharray="2 6"/></g>`).join("");
-  h+=reg.slice().reverse().map(p=>{const r=R.find(x=>x.id===p.rid);if(!r)return"";const on=p===cur,dim=filt&&filt!==p.rid;
-    return`<g class="dot${on&&fresh?" new":""}" data-i="${reg.indexOf(p)}" opacity="${dim?.25:1}"><circle cx="${+p.x}" cy="${+p.y}" r="4" fill="none" stroke="${r.c}" stroke-width="2"/><circle cx="${+p.x}" cy="${+p.y}" r="${on?7:4.5}" fill="${r.c}" stroke="${on?"#fff":"none"}" stroke-width="2.5"><title>${esc(p.prenom+" "+p.nom)}</title></circle></g>`}).join("");
-  h+=R.map(r=>`<text x="${r.x}" y="${r.y-r.r*.88}" text-anchor="middle">${esc(r.n)}</text><text class="s" x="${r.x}" y="${r.y+r.r*.98}" text-anchor="middle">${counts[r.id]||0} habitant${(counts[r.id]||0)>1?"s":""}</text>`).join("");
-  $("map").innerHTML=h;
-  $("count").textContent=reg.length?`${reg.length} habitant${reg.length>1?"s":""} recensé${reg.length>1?"s":""}`:"Personne encore";
+  const RG=REGIONS(WD()),ws=WS(),h=S.hab;
+  let s=`<defs>${RG.map(r=>`<radialGradient id="g-${r.id}"><stop offset="0" stop-color="${r.c}" stop-opacity=".45"/><stop offset=".7" stop-color="${r.c}" stop-opacity=".12"/><stop offset="1" stop-color="${r.c}" stop-opacity="0"/></radialGradient>`).join("")}</defs>`;
+  for(let i=0;i<60;i++)s+=`<circle cx="${(i*137)%600}" cy="${(i*89)%360}" r="${i%7?0.7:1.3}" fill="#fff" opacity="${0.15+(i%5)/12}"/>`;
+  s+=RG.map(r=>`<g><circle cx="${r.x}" cy="${r.y}" r="${r.r*1.25}" fill="url(#g-${r.id})"/><circle cx="${r.x}" cy="${r.y}" r="${r.r*.78}" fill="none" stroke="${r.c}" stroke-opacity=".35" stroke-dasharray="2 6"/></g>`).join("");
+  s+=myLinks().map(x=>`<line x1="${+h.x}" y1="${+h.y}" x2="${+x.o.x}" y2="${+x.o.y}" stroke="${LT[x.t][1]}" stroke-width="2" stroke-opacity=".8" ${x.t==="rival"?'stroke-dasharray="5 5"':""}/>`).join("");
+  s+=ws.npc.map(n=>{const r=RG.find(x=>x.id===n.rid);return`<g class="dot" data-n="${esc(n.id)}"><circle cx="${+n.x}" cy="${+n.y}" r="${sel===n.id?7:4}" fill="${r?r.c:"#888"}" fill-opacity="${sel===n.id?1:.55}" stroke="${sel===n.id?"#fff":"none"}" stroke-width="2"><title>${esc(n.prenom+" "+n.nom)}</title></circle></g>`}).join("");
+  s+=`<g class="dot${fresh?" new":""}"><circle cx="${+h.x}" cy="${+h.y}" r="4" fill="none" stroke="#fff" stroke-width="2"/><circle cx="${+h.x}" cy="${+h.y}" r="9" fill="${WD().acc}" stroke="#fff" stroke-width="3"><title>${esc(h.prenom)} (toi)</title></circle></g>`;
+  s+=RG.map(r=>`<text x="${r.x}" y="${r.y-r.r*.88}" text-anchor="middle">${esc(r.n)}</text>`).join("");
+  s+=`<text class="s" x="${Math.min(560,Math.max(40,+h.x))}" y="${+h.y+26}" text-anchor="middle" style="fill:#fff;font-weight:600">${esc(h.prenom)}</text>`;
+  $("map").innerHTML=s;
+  $("count").textContent=`${ws.npc.length} habitants · ${myLinks().length} lien${myLinks().length>1?"s":""} avec toi`;
+  $("lkey").innerHTML=`<span><i style="background:#fff;height:10px;width:10px;border-radius:50%"></i>Toi</span>`+Object.values(LT).map(([l,c])=>`<span><i style="background:${c}"></i>${l}</span>`).join("");
+  $("legend").innerHTML="";
 }
-function legend(){$("legend").innerHTML=R.map(r=>`<button data-r="${r.id}" aria-pressed="${filt===r.id}"><i style="background:${r.c}"></i>${esc(r.n)}</button>`).join("")}
-function gen(){if(!ckey)return showVault();const p=make();reg.unshift(p);if(reg.length>300)reg.length=300;seal();render(p,true);drawMap(true)}
 const asText=p=>[...TOP,...FIELDS].map(([k,l])=>`${l} : ${p[k]}${k==="pv"?" PV":""}`).join("\n");
-function start(){legend();if(reg.length&&reg[0].rid)render(reg[0],false);else gen()}
 
-$("region").innerHTML+=R.map(r=>`<option value="${r.id}">${esc(r.n)} (${esc(r.d)})</option>`).join("");
-$("go").addEventListener("click",gen);
-$("fab").addEventListener("click",()=>{gen();$("card").scrollIntoView({behavior:"smooth",block:"start"})});
-$("lock").addEventListener("click",lock);
-$("gender").addEventListener("click",e=>{const b=e.target.closest("button[data-g]");if(!b)return;gsel=b.dataset.g;for(const x of $("gender").children)x.setAttribute("aria-pressed",x===b)});
-$("dom").addEventListener("change",()=>{if(cur){cur.email=mail(cur.pseudo);seal();render(cur,false)}});
-$("card").addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(b&&cur)copy(String(cur[b.dataset.k]),b)});
-$("chips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!cur)return;
-  if(b.id==="more"){cur.pseudos=suggest(cur.prenom,cur.nom);cur.pseudo=cur.pseudos[0]}else cur.pseudo=b.dataset.p;
-  cur.email=mail(cur.pseudo);seal();render(cur,false)});
-$("map").addEventListener("click",e=>{const d=e.target.closest(".dot");if(d){render(reg[+d.dataset.i],true);return}
-  const g=e.target.closest(".rg");if(g){filt=filt===g.dataset.r?null:g.dataset.r;legend();drawMap()}});
-$("legend").addEventListener("click",e=>{const b=e.target.closest("button[data-r]");if(!b)return;filt=filt===b.dataset.r?null:b.dataset.r;legend();drawMap()});
-$("cpAll").addEventListener("click",e=>{if(cur)copy(asText(cur),e.currentTarget)});
-$("cpJson").addEventListener("click",e=>{if(!cur)return;const {pseudos,x,y,rid,...o}=cur;copy(JSON.stringify(o,null,2),e.currentTarget)});
-$("cpVault").addEventListener("click",e=>{const v=store.get();if(v)copy(v,e.currentTarget)});
-$("batch").addEventListener("click",()=>{
-  const n=Math.max(1,Math.min(500,+$("n").value||10));const keys=["idnum","pseudo","email","prenom","nom","genre","pv","region","adresse","faction","metier","sceau"];
-  const q=v=>`"${String(v).replace(/"/g,'""')}"`;const lines=[keys.join(",")];
-  for(let i=0;i<n;i++){const p=make();lines.push(keys.map(k=>q(p[k])).join(","))}
-  $("csv").hidden=false;$("cpCsv").hidden=false;$("csv").value=lines.join("\n")});
-$("cpCsv").addEventListener("click",e=>copy($("csv").value,e.currentTarget));
-let armed=false;$("wipe").addEventListener("click",e=>{const b=e.currentTarget;if(!armed){armed=true;b.textContent="Toucher encore pour confirmer";setTimeout(()=>{armed=false;b.textContent="Vider le monde"},3000);return}
-  armed=false;b.textContent="Vider le monde";reg=[];cur=null;gen()});
-document.addEventListener("keydown",e=>{if(e.key===" "&&e.target===document.body&&ckey){e.preventDefault();gen()}});
-showVault();
+/* ---------- Événements ---------- */
+$("bgender").addEventListener("click",e=>{const b=e.target.closest("button[data-g]");if(!b)return;bgen=b.dataset.g;for(const x of $("bgender").children)x.setAttribute("aria-pressed",x===b)});
+$("bgo").addEventListener("click",()=>{if(S&&!S.hab)birth()});
+$("block").addEventListener("click",logout);
+$("lock").addEventListener("click",logout);
+$("worlds").addEventListener("click",e=>{const b=e.target.closest("button[data-w]");if(b)travel(b.dataset.w)});
+$("card").addEventListener("click",e=>{if(!S||!S.hab)return;const h=S.hab;
+  const k=e.target.closest("button[data-k]");if(k)return copy(String(h[k.dataset.k]),k);
+  const n=e.target.closest("button[data-n]");if(n){sel=n.dataset.n;render();return}
+  const p=e.target.closest("button[data-p]");if(p){h.pseudo=p.dataset.p;h.email=mail(h.pseudo);seal();render();return}
+  const id=e.target.id;
+  if(id==="more"){h.pseudos=suggest(h.prenom,h.nom,W.nyqel);h.pseudo=h.pseudos[0];h.email=mail(h.pseudo);seal();render()}
+  else if(id==="qnew"){newMission();seal();render()}
+  else if(id==="qgo")attempt();
+  else if(id==="lgo"){const t=$("lt").value,o=$("lo").value;if(!o)return;WS().links.push({b:o,t});S.stats.l++;sel=o;toast(`Lien tissé : ${LT[t][0]} avec ${npcById(o).prenom}`);checkUnlock();seal();render()}
+});
+$("map").addEventListener("click",e=>{const d=e.target.closest(".dot[data-n]");if(!d)return;sel=d.dataset.n;const n=npcById(sel);if(n)toast(`${n.prenom} ${n.nom} · ${n.metier}`);render()});
+$("cpAll").addEventListener("click",e=>{if(S&&S.hab)copy(asText(S.hab),e.currentTarget)});
+$("cpJson").addEventListener("click",e=>{if(!S||!S.hab)return;const {pseudos,x,y,rid,mission,log,id,...o}=S.hab;copy(JSON.stringify({...o,monde:WD().n,liens:myLinks().map(l=>({type:LT[l.t][0],avec:l.o.prenom+" "+l.o.nom}))},null,2),e.currentTarget)});
+$("cpVault").addEventListener("click",e=>{const v=all()[acc];if(v)copy(v,e.currentTarget)});
+let armed=false;$("wipe").addEventListener("click",e=>{const b=e.currentTarget;if(!armed){armed=true;b.textContent="Toucher encore : tout sera effacé";setTimeout(()=>{armed=false;b.textContent="Supprimer mon compte"},3500);return}
+  armed=false;b.textContent="Supprimer mon compte";const o=all();delete o[acc];putAll(o);toast("Compte supprimé");logout()});
+home();
 }
 </script>
 </body>

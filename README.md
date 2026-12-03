@@ -1,35 +1,47 @@
-# NYQEL — le monde caché
+# NYQEL — ta vie numérique
 
-Un générateur d'habitants pour un monde imaginaire, **Nyqel**. Chaque habitant vit dans sa région sur une carte nocturne, et tout le registre est **chiffré**.
+Une seconde vie numérique dans des mondes inventés. Chaque compte fait naître **un seul habitant**, qui grandit en accomplissant des missions, en tissant des liens et en voyageant de monde en monde.
 
-## Ce que crée l'app
+## Accueil et compte
 
-- une **identité numérique** en lettres et chiffres, par exemple `NYQ-7K4P-92XM`
+- Au départ, **aucun monde n'est ouvert**.
+- Tu crées ton compte avec un **mot de passe** (8 caractères minimum) et une **phrase secrète** (12 caractères minimum). Ce couple *est* ton compte : il sert à te connecter et à tout chiffrer.
+- Un compte = **un habitant**, pour toujours. Il naît à Nyqel, le premier monde.
+- Plusieurs comptes peuvent exister sur un même appareil, chacun avec son mot de passe et sa phrase.
+
+## Ton habitant
+
+- une **identité numérique** en lettres et chiffres : `NYQ-XXXX-XXXX`
 - un **pseudo**, choisi parmi plusieurs propositions
-- une **adresse d'écho** (e-mail) construite à partir du pseudo
-- une fiche : prénom et nom inventés, genre, **points de vie**, région, demeure, faction, vocation, sceau secret et une petite légende
+- une **adresse d'écho** (e-mail) construite à partir du pseudo, sur le domaine réservé `.example`, qui ne reçoit aucun message
+- prénom et nom inventés, genre, **points de vie**, région, demeure, faction, vocation, date de naissance, sceau secret et légende
 
-## Le monde
+**Points de vie** : il n'y a pas d'âge. 18 ans = 100 PV, puis c'est proportionnel (36 ans = 200 PV).
 
-Six régions : Brumevale, Îles d'Obsidienne, Hautes-Cendres, Vaux-Lunaires, Marais d'Ombre et Cité de Verre. Six factions : l'Ordre du Voile, les Veilleurs, les Cartographes de Brume, les Marchands d'Écho, les Sans-Nom et la Cour des Runes.
+## Les mondes
 
-Touche une région pour n'afficher que ses habitants, ou touche un point de la carte pour ouvrir la fiche de l'habitant.
+| Monde | Ambiance | Pour l'ouvrir |
+|---|---|---|
+| **Nyqel** | brume et lanternes | ouvert à la naissance |
+| **Ozhaïra** | sables de sel | 3 missions réussies |
+| **Thyrnelis** | abysses engloutis | 8 missions réussies et 3 liens |
+| **Quorvael** | forêt de givre | 15 missions réussies, 6 liens et 500 PV |
 
-## Points de vie
+Chaque monde a six régions, ses factions, ses vocations et ses propres habitants (des personnages du monde). Une fois un monde ouvert, touche-le pour y faire voyager ton habitant.
 
-Les habitants n'ont pas d'âge. 18 ans = 100 PV, puis c'est proportionnel (36 ans = 200 PV, 54 ans = 300 PV).
+Ce sont des noms inventés. Une recherche web n'a trouvé aucun d'eux à l'identique, mais personne ne peut garantir qu'un nom n'existe nulle part.
+
+## Missions et liens
+
+- **Missions** : faciles, moyennes ou périlleuses. Une réussite fait gagner des PV, un échec en fait perdre. À 0 PV, ton habitant est épuisé.
+- **Liens** avec les habitants d'un monde : allié, rival, famille ou mentor. Chaque allié ou mentor ajoute 5 % de chances aux missions, chaque rival en retire 5 %. Les liens sont tracés sur la carte.
 
 ## Chiffrement
 
-- Au premier lancement, tu choisis une **phrase secrète** (8 caractères minimum).
-- Le registre est chiffré dans le navigateur avec AES-GCM 256 bits. La clé est dérivée de la phrase par PBKDF2-SHA-256 (310 000 tours, sel aléatoire), et un vecteur d'initialisation neuf est tiré à chaque sauvegarde.
-- La phrase n'est jamais enregistrée. Si tu l'oublies, le registre ne peut pas être récupéré.
-- **Verrouiller** efface la clé et les données de la mémoire de la page.
-- **Copier le registre chiffré** permet de garder une sauvegarde, illisible sans la phrase.
-- Les copies « Tout copier », « JSON » et « CSV » sont en clair, puisque tu les demandes toi-même.
+- AES-GCM 256 bits. La clé est tirée du mot de passe et de la phrase secrète par PBKDF2-SHA-256 (310 000 tours), avec un vecteur d'initialisation neuf à chaque sauvegarde.
+- Rien n'est envoyé sur internet. Les données restent chiffrées dans le navigateur de l'appareil.
+- Le mot de passe et la phrase ne sont jamais enregistrés. **S'ils sont perdus, l'habitant est perdu.**
 
 ## Utilisation
 
-Ouvre `index.html` dans un navigateur, sur une page en https (GitHub Pages) ou en local. Il n'y a ni serveur ni dépendance. Sur mobile, le bouton « Faire naître un habitant » reste fixé en bas de l'écran.
-
-Les adresses d'écho utilisent le domaine réservé `.example` : elles ne reçoivent aucun message.
+Ouvre `index.html` dans un navigateur, sur une page en https (GitHub Pages) ou en local. Il n'y a ni serveur ni dépendance, et la page s'adapte au mobile.
