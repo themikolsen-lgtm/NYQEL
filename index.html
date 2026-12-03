@@ -439,7 +439,15 @@ function buildMap(id){if(MAPS[id])return MAPS[id];const R=rng("nyqel-carte-"+id)
   // rivières (pas sous l'eau)
   const rivers=[];if(id!=="thyrnelis"){const src=RG.filter((r,i)=>["mont","volcan","collines","canyon","grotte"].includes(T[i]));
     src.forEach(r=>{for(let k=0;k<2;k++){let x=r.x,y=r.y,a=R()*6.28,d=`M${x.toFixed(1)},${y.toFixed(1)}`;for(let j=0;j<7;j++){a+=(R()-.5)*.9;const nx=x+Math.cos(a)*24,ny=y+Math.sin(a)*20;d+=`Q${(x+Math.cos(a+.6)*14).toFixed(1)},${(y+Math.sin(a+.6)*12).toFixed(1)} ${nx.toFixed(1)},${ny.toFixed(1)}`;x=nx;y=ny}rivers.push(d)}})}
-  return MAPS[id]={land,deco:deco.join(""),water:water.join(""),rivers,P}}
+  // courbes de niveau et zones hautes
+  const HIGH=["mont","volcan","canyon","grotte","collines"],contours=[],high=[];
+  RG.forEach((r,i)=>{if(!HIGH.includes(T[i]))return;const seed="c"+id+r.id,k=T[i]==="collines"?.75:1;
+    high.push(blob(r.x,r.y,r.r*.95*k,rng(seed),44,.3));
+    [.95,.78,.62,.47,.33,.2].forEach((f,j)=>{if(T[i]==="collines"&&j>3)return;contours.push(`<path d="${blob(r.x+(1-f)*6,r.y-(1-f)*5,r.r*f*k,rng(seed),44,.3)}" fill="none" stroke="${P.coast}" stroke-opacity="${.1+j*.035}" stroke-width="${j%2?.6:.9}"/>`)})});
+  // grandes montagnes avec neige
+  RG.forEach((r,i)=>{if(!["mont","grotte","volcan"].includes(T[i]))return;for(let k=0;k<5;k++){const a=R()*6.28,d=Math.sqrt(R())*r.r*.45,x=r.x+Math.cos(a)*d,y=r.y+Math.sin(a)*d*.86,z=1.6+R()*.8,h=12*z,w=9*z;
+    deco.push(`<path d="M${x-w},${y+h/2}L${x-w*.2},${y-h/2}L${x+w},${y+h/2}Z" fill="${T[i]==="volcan"?"#2a2420":P.land2}"/><path d="M${x-w*.2},${y-h/2}L${x+w},${y+h/2}L${x+w*.1},${y+h/2}Z" fill="#000" opacity=".42"/>`+(T[i]==="volcan"?`<circle cx="${x-w*.2}" cy="${y-h/2}" r="3" fill="#ff6a2a"/><circle cx="${x-w*.2}" cy="${y-h/2}" r="9" fill="#ff6a2a" opacity=".2"/>`:`<path d="M${x-w*.2},${y-h/2}L${x-w*.52},${y-h*.12}L${x-w*.3},${y-h*.2}L${x-w*.12},${y-h*.08}L${x+w*.14},${y-h*.2}Z" fill="#fff" opacity=".85"/>`))}});
+  return MAPS[id]={land,deco:deco.join(""),water:water.join(""),rivers,contours:contours.join(""),high,P}}
 function drawMap(fresh){
   const id=S.cur,RG=REGIONS(WD()),ws=WS(),h=S.hab,M=buildMap(id),P=M.P,L=M.land.map(d=>`<path d="${d}"/>`).join("");
   let s=`<defs>
@@ -447,13 +455,18 @@ function drawMap(fresh){
   <radialGradient id="abyss"><stop offset="0" stop-color="#000"/><stop offset=".7" stop-color="#000" stop-opacity=".7"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
   <radialGradient id="vig" cx="50%" cy="50%" r="70%"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></radialGradient>
   <pattern id="waves" width="28" height="14" patternUnits="userSpaceOnUse"><path d="M0,10q7,-5 14,0t14,0" fill="none" stroke="${P.coast}" stroke-opacity=".07" stroke-width="1"/></pattern>
-  <filter id="relief" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="5" seed="${id.length*7}" result="n"/><feDiffuseLighting in="n" surfaceScale="5" lighting-color="#fff" result="l"><feDistantLight azimuth="235" elevation="38"/></feDiffuseLighting><feComposite in="l" in2="SourceGraphic" operator="in" result="c"/><feBlend in="SourceGraphic" in2="c" mode="multiply"/></filter>
+  <filter id="relief" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".014" numOctaves="6" seed="${id.length*7}" result="n"/><feDiffuseLighting in="n" surfaceScale="8" lighting-color="#fff" result="l"><feDistantLight azimuth="235" elevation="35"/></feDiffuseLighting><feSpecularLighting in="n" surfaceScale="8" specularConstant=".55" specularExponent="18" lighting-color="${P.coast}" result="sp"><feDistantLight azimuth="235" elevation="40"/></feSpecularLighting><feComposite in="l" in2="SourceGraphic" operator="in" result="c"/><feComposite in="sp" in2="SourceGraphic" operator="in" result="s2"/><feBlend in="SourceGraphic" in2="c" mode="multiply" result="m"/><feComposite in="s2" in2="m" operator="arithmetic" k2=".45" k3="1"/></filter>
+  <filter id="peaks" x="0" y="0" width="100%" height="100%"><feTurbulence type="turbulence" baseFrequency=".045" numOctaves="4" seed="${id.length*13}" result="n"/><feDiffuseLighting in="n" surfaceScale="14" lighting-color="#fff" result="l"><feDistantLight azimuth="235" elevation="30"/></feDiffuseLighting><feComposite in="l" in2="SourceGraphic" operator="in" result="c"/><feBlend in="SourceGraphic" in2="c" mode="multiply" result="b"/><feGaussianBlur in="SourceAlpha" stdDeviation="9" result="fa"/><feComposite in="b" in2="fa" operator="in"/></filter>
+  <filter id="lift" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="5"/></filter>
   <filter id="soft"><feGaussianBlur stdDeviation="3"/></filter><filter id="tint" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="14"/></filter>
   <clipPath id="landclip">${L}</clipPath></defs>
   <rect width="600" height="360" fill="url(#sea)"/><rect width="600" height="360" fill="url(#waves)"/>
+  <g fill="none" stroke="${P.coast}" stroke-linejoin="round">${[46,34,24,15].map((w,i)=>`<g stroke-width="${w}" stroke-opacity="${.035+i*.02}">${L}</g>`).join("")}</g>
   <g fill="none" stroke="${P.coast}" stroke-opacity=".18" stroke-width="10" filter="url(#soft)">${L}</g>
+  <g fill="#000" opacity=".6" transform="translate(5,8)" filter="url(#lift)">${L}</g>
   <g fill="none" stroke="${P.coast}" stroke-opacity=".8" stroke-width="2.2">${L}</g>
   <g fill="${P.land}" filter="url(#relief)">${L}</g>
+  <g clip-path="url(#landclip)"><g fill="${P.land2}" filter="url(#peaks)" opacity=".75">${M.high.map(d=>`<path d="${d}"/>`).join("")}</g>${M.contours}</g>
   <g clip-path="url(#landclip)"><g filter="url(#tint)">${RG.map(r=>`<path d="${blob(r.x,r.y,r.r*.95,rng("t"+r.id+id),40,.3)}" fill="${r.c}" opacity=".13"/>`).join("")}</g>${M.water}${M.rivers.map(d=>`<path d="${d}" fill="none" stroke="${P.coast}" stroke-opacity=".55" stroke-width="1.3" stroke-linecap="round"/>`).join("")}${M.deco}</g>
 `;
   s+=myLinks().map(x=>`<line x1="${+h.x}" y1="${+h.y}" x2="${+x.o.x}" y2="${+x.o.y}" stroke="${LT[x.t][1]}" stroke-width="2" stroke-opacity=".85" ${x.t==="rival"?'stroke-dasharray="5 5"':""}/>`).join("");

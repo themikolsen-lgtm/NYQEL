@@ -37,7 +37,7 @@ Ce sont des noms inventés. Une recherche web n'a trouvé aucun d'eux à l'ident
 
 ## La carte
 
-Chaque monde a sa propre carte, toujours la même, mais entièrement imaginaire : un continent aux côtes irrégulières, un océan, du relief éclairé, des rivières, une rose des vents et une échelle. Chaque région a son terrain : montagnes, volcans, forêts, marais, dunes, plaines de sel, canyons, lacs, coraux, gouffres ou villes.
+Chaque monde a sa propre carte, toujours la même, mais entièrement imaginaire : un continent aux côtes irrégulières et à l'ombre portée, un océan avec ses bandes de profondeur, un relief ombré avec reflets, des courbes de niveau autour des montagnes, des sommets enneigés, des rivières, une rose des vents et une échelle. Chaque région a son terrain : montagnes, volcans, forêts, marais, dunes, plaines de sel, canyons, lacs, coraux, gouffres ou villes.
 
 ## Journal de bord
 
